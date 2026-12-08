@@ -1,0 +1,440 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.79 (1.4.0 available)
+  camera 0.12.0+2 (0.12.2 available)
+  camera_android_camerax 0.7.2 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.15.0 (2.15.1 available)
+  clock 1.1.2 (1.1.3 available)
+  cloud_firestore 7.1.0 (7.2.0 available)
+  cloud_firestore_platform_interface 8.1.0 (8.2.0 available)
+  cloud_firestore_web 5.8.0 (5.9.0 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 6.1.5 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  firebase_core 5.1.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 4.1.0 (4.2.0 available)
+  flutter_webrtc 0.12.12+hotfix.1 (1.7.0 available)
+  geolocator 14.1.2 (14.2.0 available)
+  geolocator_android 5.2.1 (5.3.0 available)
+  geolocator_apple 2.4.3 (2.5.0 available)
+  geolocator_linux 0.2.6 (0.3.0 available)
+  geolocator_platform_interface 4.4.1 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  livekit_client 2.3.1+hotfix.1 (2.15.0 available)
+  local_auth_android 2.0.8 (2.3.1 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.17.0 (1.19.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  permission_handler 11.4.0 (13.1.1 available)
+  permission_handler_android 12.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.5 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.4 (0.2.6 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  pointycastle 3.9.1 (4.0.0 available)
+  protobuf 3.1.0 (6.1.0 available)
+  record 6.2.1 (7.2.0 available)
+  record_android 1.5.2 (2.3.0 available)
+  record_ios 1.2.1 (2.1.1 available)
+  record_linux 1.3.1 (2.2.0 available)
+  record_macos 1.2.2 (2.1.1 available)
+  record_platform_interface 1.6.0 (2.2.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  record_web 1.3.0 (2.2.0 available)
+  record_windows 1.0.7 (2.4.0 available)
+  sdp_transform 0.3.2 (0.4.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0+1 (3.6.1+1 available)
+  test_api 0.7.10 (0.7.15 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+60 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing Election...                                           
+
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:91:65 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:128:80 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:133:84 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:139:55 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:162:53 - invalid_constant
+  error - Undefined class 'EnterprisePolicy' - lib\screens\admin_management_screen.dart:184:7 - undefined_class
+  error - The method '_buildOrganizationHeader' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:206:17 - undefined_method
+  error - The method '_buildFleetMapCard' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:211:17 - undefined_method
+  error - The method '_buildHardwarePolicySection' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:216:17 - undefined_method
+  error - The method '_buildCommunicationPolicySection' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:221:17 - undefined_method
+  error - The method '_buildEmergencyWipeCard' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:226:17 - undefined_method
+  error - The method '_buildAuditLogSection' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:231:17 - undefined_method
+  error - Undefined class 'EnterprisePolicy' - lib\screens\admin_management_screen.dart:246:7 - undefined_class
+  error - The named parameter 'icon' isn't defined - lib\screens\admin_management_screen.dart:253:11 - undefined_named_parameter
+  error - The named parameter 'onPressed' isn't defined - lib\screens\admin_management_screen.dart:254:11 - undefined_named_parameter
+  error - The named parameter 'icon' isn't defined - lib\screens\admin_management_screen.dart:263:11 - undefined_named_parameter
+  error - The named parameter 'onPressed' isn't defined - lib\screens\admin_management_screen.dart:264:11 - undefined_named_parameter
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:269:34 - invalid_constant
+  error - The named parameter 'icon' isn't defined - lib\screens\admin_management_screen.dart:276:11 - undefined_named_parameter
+  error - The named parameter 'onPressed' isn't defined - lib\screens\admin_management_screen.dart:277:11 - undefined_named_parameter
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\admin_management_screen.dart:298:24 - undefined_method
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:308:41 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:313:71 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:314:78 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:322:43 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:330:51 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:333:81 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:334:94 - invalid_constant
+  error - The name 'FleetDashboardScreen' isn't a class - lib\screens\admin_management_screen.dart:363:63 - creation_with_non_type
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:374:39 - invalid_constant
+  error - The method 'NodeDetailControlScreen' isn't defined for the type '_AdminManagementScreenState' - lib\screens\admin_management_screen.dart:388:45 - undefined_method
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:409:49 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:413:49 - invalid_constant
+  error - The named parameter 'iconButton' isn't defined - lib\screens\admin_management_screen.dart:420:23 - undefined_named_parameter
+  error - The named parameter 'icon' isn't defined - lib\screens\admin_management_screen.dart:421:23 - undefined_named_parameter
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:421:77 - invalid_constant
+  error - The named parameter 'onPressed' isn't defined - lib\screens\admin_management_screen.dart:422:23 - undefined_named_parameter
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:425:72 - invalid_constant
+  error - The named parameter 'iconButton' isn't defined - lib\screens\admin_management_screen.dart:429:25 - undefined_named_parameter
+  error - The named parameter 'icon' isn't defined - lib\screens\admin_management_screen.dart:430:25 - undefined_named_parameter
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:430:81 - invalid_constant
+  error - The named parameter 'onPressed' isn't defined - lib\screens\admin_management_screen.dart:431:25 - undefined_named_parameter
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:474:61 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:481:65 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:540:65 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:553:108 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:626:61 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:633:65 - invalid_constant
+warning - The declaration '_confirmAdminWipe' isn't referenced - lib\screens\admin_management_screen.dart:667:8 - unused_element
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:675:35 - invalid_constant
+  error - Invalid constant value - lib\screens\admin_management_screen.dart:679:65 - invalid_constant
+warning - The value of the local variable 'isDialing' isn't used - lib\screens\call_screen.dart:40:11 - unused_local_variable
+warning - The value of the local variable 'minutes' isn't used - lib\screens\call_screen.dart:42:11 - unused_local_variable
+warning - The value of the local variable 'seconds' isn't used - lib\screens\call_screen.dart:43:11 - unused_local_variable
+  error - Invalid constant value - lib\screens\call_screen.dart:86:61 - invalid_constant
+  error - Expected to find ']' - lib\screens\call_screen.dart:100:15 - expected_token
+  error - Expected to find ')' - lib\screens\call_screen.dart:101:13 - expected_token
+warning - The declaration '_callControlButton' isn't referenced - lib\screens\call_screen.dart:347:10 - unused_element
+  error - Undefined name 'MinAxisSize' - lib\screens\call_screen.dart:355:21 - undefined_identifier
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\call_screen.dart:365:30 - undefined_method
+  error - Invalid constant value - lib\screens\call_screen.dart:373:41 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:39:62 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:56:37 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:70:58 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:75:49 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:81:59 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:89:63 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:107:37 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:118:51 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:124:49 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:130:60 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:135:63 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:150:37 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:158:41 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:209:101 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:210:73 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:217:56 - invalid_constant
+  error - Invalid constant value - lib\screens\calls_tab_screen.dart:220:52 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:63:28 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:72:28 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:108:47 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:118:39 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:137:61 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:169:41 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:245:53 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:277:90 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:293:63 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:297:69 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:319:68 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:325:72 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:343:67 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:347:53 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:365:55 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:370:55 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:394:24 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:415:77 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:420:78 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:433:59 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:449:77 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:454:66 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:462:56 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:516:28 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:527:47 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:550:69 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:557:49 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:607:55 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:624:68 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:643:52 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:648:49 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:658:43 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:671:39 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:682:41 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:690:79 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_detail_screen.dart:695:37 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:48:64 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:53:62 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:74:49 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:82:49 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:108:42 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:139:47 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:215:62 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:218:82 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:229:26 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:232:64 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:254:43 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:261:63 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:320:39 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:333:65 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:411:47 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:429:77 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:446:106 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:450:75 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:451:86 - invalid_constant
+  error - Invalid constant value - lib\screens\chat_list_screen.dart:470:67 - invalid_constant
+warning - Unused import: 'package:elect_guard/widgets/decorated_calculator_screen.dart' - lib\screens\decoy_calculator_screen.dart:4:8 - unused_import
+warning - The value of the field '_pulseAnimationValue' isn't used - lib\screens\decoy_calculator_screen.dart:25:7 - unused_field
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - lib\screens\decoy_calculator_screen.dart:101:36 - invalid_assignment
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:124:55 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:140:30 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:152:52 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:263:59 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:311:60 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:314:60 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:348:58 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:408:59 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:430:90 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:437:53 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:454:51 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:643:51 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:645:75 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:648:58 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:672:51 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:674:81 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:677:58 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:692:51 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:694:73 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:697:58 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:749:51 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:751:83 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:754:58 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:989:37 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1052:71 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1107:45 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1110:58 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1117:41 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1141:78 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1142:89 - invalid_constant
+  error - Invalid constant value - lib\screens\fleet_dashboard_screen.dart:1146:89 - invalid_constant
+  error - Invalid constant value - lib\screens\group_call_screen.dart:53:61 - invalid_constant
+  error - Invalid constant value - lib\screens\group_call_screen.dart:57:63 - invalid_constant
+  error - Invalid constant value - lib\screens\group_call_screen.dart:75:63 - invalid_constant
+  error - Invalid constant value - lib\screens\group_call_screen.dart:79:49 - invalid_constant
+  error - Invalid constant value - lib\screens\group_call_screen.dart:148:51 - invalid_constant
+  error - Invalid constant value - lib\screens\group_call_screen.dart:201:32 - invalid_constant
+  error - Invalid constant value - lib\screens\incident_report_dialog.dart:89:26 - invalid_constant
+  error - Invalid constant value - lib\screens\incident_report_dialog.dart:100:45 - invalid_constant
+  error - Invalid constant value - lib\screens\incident_report_dialog.dart:127:74 - invalid_constant
+  error - Invalid constant value - lib\screens\incident_report_dialog.dart:146:80 - invalid_constant
+  error - Invalid constant value - lib\screens\incident_report_dialog.dart:156:159 - invalid_constant
+  error - The values in a const list literal must be constants - lib\screens\incident_report_dialog.dart:156:159 - non_constant_list_element
+  error - Invalid constant value - lib\screens\incident_report_dialog.dart:177:63 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:67:26 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:107:61 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:142:65 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:151:100 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:155:57 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:222:55 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:262:64 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:320:45 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:381:40 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:388:35 - invalid_constant
+  error - Invalid constant value - lib\screens\live_radar_screen.dart:392:65 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:100:28 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:103:65 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:134:26 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:142:26 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:153:26 - invalid_constant
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\lock_screen.dart:167:36 - undefined_method
+  error - Invalid constant value - lib\screens\lock_screen.dart:171:70 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:176:51 - invalid_constant
+  error - The method 'FadeScaleTransition' isn't defined for the type '_LockScreenState' - lib\screens\lock_screen.dart:226:28 - undefined_method
+  error - Undefined name 'GoogleFonts' - lib\screens\lock_screen.dart:238:32 - undefined_identifier
+  error - Invalid constant value - lib\screens\lock_screen.dart:250:43 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:259:53 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:262:92 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:265:47 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:285:66 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:286:81 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:302:69 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:303:79 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:337:67 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:361:41 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:372:20 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:386:40 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:393:35 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:397:65 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:411:38 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:443:43 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:478:68 - invalid_constant
+  error - Invalid constant value - lib\screens\lock_screen.dart:486:67 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:95:28 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:139:45 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:145:51 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:177:111 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:213:66 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:228:52 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:355:58 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:363:65 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:366:85 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:369:102 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:487:58 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:493:49 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:528:99 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:576:109 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:580:67 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:581:82 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:586:115 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:609:93 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:634:81 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:635:92 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:656:81 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:669:71 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:670:149 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:674:66 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:675:146 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:679:79 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:680:89 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:684:73 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:685:88 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:723:86 - invalid_constant
+  error - Invalid constant value - lib\screens\node_detail_control_screen.dart:785:84 - invalid_constant
+  error - The method '_buildPanicWipeButton' isn't defined for the type 'SafetyVaultScreen' - lib\screens\safety_vault_screen.dart:62:17 - undefined_method
+  error - The named parameter 'icon' isn't defined - lib\screens\safety_vault_screen.dart:77:11 - undefined_named_parameter
+  error - The named parameter 'onPressed' isn't defined - lib\screens\safety_vault_screen.dart:78:11 - undefined_named_parameter
+  error - The named parameter 'icon' isn't defined - lib\screens\safety_vault_screen.dart:84:11 - undefined_named_parameter
+  error - The named parameter 'onPressed' isn't defined - lib\screens\safety_vault_screen.dart:85:11 - undefined_named_parameter
+  error - Undefined class 'EnterprisePolicy' - lib\screens\safety_vault_screen.dart:97:7 - undefined_class
+  error - Undefined class 'UserProfile' - lib\screens\safety_vault_screen.dart:98:7 - undefined_class
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\safety_vault_screen.dart:109:24 - undefined_method
+  error - Undefined name 'GoogleFonts' - lib\screens\safety_vault_screen.dart:133:28 - undefined_identifier
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:146:43 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:150:43 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:155:37 - invalid_constant
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\safety_vault_screen.dart:163:30 - undefined_method
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:168:54 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:172:49 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:177:57 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:200:39 - invalid_constant
+  error - The named parameter 'child' isn't defined - lib\screens\safety_vault_screen.dart:208:13 - undefined_named_parameter
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:208:66 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:213:78 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:217:49 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:219:72 - invalid_constant
+  error - The name 'AdminManagementScreen' isn't a class - lib\screens\safety_vault_screen.dart:223:53 - creation_with_non_type
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:234:62 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:238:49 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:248:43 - invalid_constant
+  error - Undefined class 'EnterprisePolicy' - lib\screens\safety_vault_screen.dart:262:7 - undefined_class
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:270:75 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:272:160 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:282:63 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:284:134 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:296:37 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:302:70 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:306:61 - invalid_constant
+  error - Undefined class 'EnterprisePolicy' - lib\screens\safety_vault_screen.dart:333:7 - undefined_class
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:337:73 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:346:55 - invalid_constant
+  error - Undefined class 'EnterprisePolicy' - lib\screens\safety_vault_screen.dart:357:7 - undefined_class
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:364:35 - invalid_constant
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\safety_vault_screen.dart:414:28 - undefined_method
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:432:41 - invalid_constant
+  error - The method 'color' isn't defined for the type 'Border' - lib\screens\safety_vault_screen.dart:469:24 - undefined_method
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:479:102 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:502:35 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:523:35 - invalid_constant
+  error - Invalid constant value - lib\screens\safety_vault_screen.dart:527:65 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:141:26 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:175:67 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:180:43 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:186:43 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:303:69 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:310:46 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:386:69 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:405:55 - invalid_constant
+  error - Invalid constant value - lib\screens\secure_camera_screen.dart:448:35 - invalid_constant
+warning - Unused import: 'dart:io' - lib\services\encryption_service.dart:5:8 - unused_import
+   info - Type could be non-nullable - lib\services\encryption_service.dart:27:19 - unnecessary_nullable_for_final_variable_declarations
+  error - The property 'isNotEmpty' can't be unconditionally accessed because the receiver can be 'null' - lib\services\encryption_service.dart:29:21 - unchecked_use_of_nullable_value
+  error - A value of type 'String?' can't be returned from the method '_getOrgSecret' because it has a return type of 'String' - lib\services\encryption_service.dart:30:14 - return_of_invalid_type
+  error - Invalid constant value - lib\theme\app_theme.dart:141:24 - invalid_constant
+  error - Invalid constant value - lib\theme\app_theme.dart:154:24 - invalid_constant
+  error - The named parameter 'unselectedItemFontSize' isn't defined - lib\theme\app_theme.dart:160:7 - undefined_named_parameter
+  error - The named parameter 'selectedItemFontSize' isn't defined - lib\theme\app_theme.dart:161:7 - undefined_named_parameter
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:168:23 - undefined_identifier
+  error - Invalid constant value - lib\theme\app_theme.dart:174:14 - invalid_constant
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:185:25 - undefined_identifier
+  error - Invalid constant value - lib\theme\app_theme.dart:197:39 - invalid_constant
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:200:25 - undefined_identifier
+  error - Invalid constant value - lib\theme\app_theme.dart:209:41 - invalid_constant
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:211:23 - undefined_identifier
+  error - Invalid constant value - lib\theme\app_theme.dart:212:45 - invalid_constant
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:215:23 - undefined_identifier
+  error - Invalid constant value - lib\theme\app_theme.dart:216:45 - invalid_constant
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:219:23 - undefined_identifier
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:223:23 - undefined_identifier
+  error - Invalid constant value - lib\theme\app_theme.dart:224:45 - invalid_constant
+  error - Undefined name 'BorderRadiusRadius' - lib\theme\app_theme.dart:227:23 - undefined_identifier
+  error - The named parameter 'scaffoldMessengerTheme' isn't defined - lib\theme\app_theme.dart:248:5 - undefined_named_parameter
+  error - The method 'ScaffoldMessengerThemeData' isn't defined for the type 'AppTheme' - lib\theme\app_theme.dart:248:29 - undefined_method
+  error - Undefined name 'accentCyclic' - lib\theme\app_theme.dart:254:14 - undefined_identifier
+  error - The argument type 'TabBarTheme' can't be assigned to the parameter type 'TabBarThemeData?'.  - lib\theme\app_theme.dart:266:18 - argument_type_not_assignable
+  error - Invalid constant value - lib\theme\app_theme.dart:267:23 - invalid_constant
+  error - Expected to find '}' - lib\theme\app_theme.dart:271:5 - expected_token
+  error - Invalid constant value - lib\widgets\audio_wave_bubble.dart:122:26 - invalid_constant
+  error - Invalid constant value - lib\widgets\audio_wave_bubble.dart:129:61 - invalid_constant
+   info - The private field _decoyPulseActive could be 'final' - lib\widgets\decorated_calculator_screen.dart:24:8 - prefer_final_fields
+  error - The named parameter 'margin' isn't defined - lib\widgets\decorated_calculator_screen.dart:136:17 - undefined_named_parameter
+  error - The named parameter 'decoration' isn't defined - lib\widgets\decorated_calculator_screen.dart:138:17 - undefined_named_parameter
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:23:39 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:40:30 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:49:32 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:57:58 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:67:41 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:83:58 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:118:83 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:158:59 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:182:53 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:188:64 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:226:65 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:240:97 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:251:65 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:266:66 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:316:50 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:365:47 - invalid_constant
+  error - Invalid constant value - lib\widgets\emergency_distress_feed_dialog.dart:376:49 - invalid_constant
+  error - Invalid constant value - lib\widgets\live_satellite_map.dart:234:36 - invalid_constant
+  error - Invalid constant value - lib\widgets\node_recordings_dialog.dart:59:28 - invalid_constant
+  error - Invalid constant value - lib\widgets\node_recordings_dialog.dart:126:49 - invalid_constant
+  error - Invalid constant value - lib\widgets\node_recordings_dialog.dart:132:71 - invalid_constant
+  error - Invalid constant value - lib\widgets\node_recordings_dialog.dart:153:36 - invalid_constant
+  error - Invalid constant value - lib\widgets\node_recordings_dialog.dart:160:57 - invalid_constant
+  error - Invalid constant value - lib\widgets\node_recordings_dialog.dart:192:62 - invalid_constant
+  error - The default value of an optional parameter must be constant - lib\widgets\security_badge.dart:14:18 - non_constant_default_value
+  error - Invalid constant value - lib\widgets\server_settings_dialog.dart:80:43 - invalid_constant
+  error - Invalid constant value - lib\widgets\server_settings_dialog.dart:92:39 - invalid_constant
+  error - Invalid constant value - lib\widgets\server_settings_dialog.dart:149:43 - invalid_constant
+  error - Invalid constant value - lib\widgets\server_settings_dialog.dart:154:63 - invalid_constant
+  error - Invalid constant value - lib\widgets\voice_record_overlay.dart:49:22 - invalid_constant
+  error - Invalid constant value - lib\widgets\voice_record_overlay.dart:78:59 - invalid_constant
+  error - Invalid constant value - lib\widgets\voice_record_overlay.dart:84:22 - invalid_constant
+
+371 issues found. (ran in 65.3s)

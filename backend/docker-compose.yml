@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: electguard_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: electguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-electguard_local_2026}
+      POSTGRES_DB: electguard
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U electguard -d electguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: electguard_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://electguard:${POSTGRES_PASSWORD:-electguard_local_2026}@db:5432/electguard
+    ports:
+      - "8000:8000"
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: electguard_livekit
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50100:50000-50100/udp"
+
+volumes:
+  pgdata:
