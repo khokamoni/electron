@@ -46,21 +46,78 @@ class CommunicationService extends ChangeNotifier {
   Timer? _callDurationTimer;
   UserProfile _activeUser = MockDataService.currentUser;
 
+  // Tracks room ids that already have a live Self-Hosted WebSocket listener so
+  // re-subscribing (e.g. after an auth/session change) never duplicates them.
+  final Set<String> _roomsWithWsListeners = {};
+  // Firebase room snapshot subscriptions, tracked so they can be cancelled and
+  // re-established when the active user or room list changes.
+  final Set<StreamSubscription> _firebaseRoomSubs = {};
+
   void setActiveUser(UserProfile? user) {
     if (user != null) {
       _activeUser = user;
-      _startSelfHostedRoomListeners();
+      // Re-establish real-time listeners bound to the new active user id.
+      _restartSelfHostedRoomListeners();
+      _restartFirebaseRoomListeners();
     }
   }
 
-  void _startSelfHostedRoomListeners() {
+  UserProfile get activeUser => _activeUser;
+
+  CommunicationService() {
+    _initializeData();
+    _startMessageShredder();
+    _startFirebaseRoomListeners();
+  }
+
+  /// (Re)connects Self-Hosted WebSocket listeners for every known room, exactly
+  /// once per room, bound to the current active user.
+  void _restartSelfHostedRoomListeners() {
+    for (final roomId in _roomsWithWsListeners.toList()) {
+      SelfHostedSyncService.instance.disconnectRoom(roomId);
+    }
+    _roomsWithWsListeners.clear();
     for (final room in _rooms) {
-      SelfHostedSyncService.instance.connectRoomWebSocket(
+      _connectRoomWs(room);
+    }
+  }
+
+  void _connectRoomWs(ChatRoom room) {
+    if (_roomsWithWsListeners.contains(room.id)) return;
+    SelfHostedSyncService.instance.connectRoomWebSocket(
+      roomId: room.id,
+      currentUserId: _activeUser.id,
+      onRemoteMessage: (remoteMsg) {
+        final idx = _rooms.indexWhere((r) => r.id == room.id);
+        if (idx == -1) return;
+        if (_rooms[idx].messages.any((m) => m.id == remoteMsg.id)) return;
+
+        final updated = List<ChatMessage>.from(_rooms[idx].messages)..add(remoteMsg);
+        _rooms[idx] = _rooms[idx].copyWith(
+          messages: updated,
+          updatedAt: remoteMsg.timestamp,
+        );
+        notifyListeners();
+      },
+    );
+    _roomsWithWsListeners.add(room.id);
+  }
+
+  /// (Re)subscribes to Firebase room message streams for every known room.
+  void _restartFirebaseRoomListeners() {
+    for (final sub in _firebaseRoomSubs) {
+      sub.cancel();
+    }
+    _firebaseRoomSubs.clear();
+    for (final room in _rooms) {
+      final sub = FirebaseSyncService.instance.subscribeToRoomMessages(
         roomId: room.id,
         currentUserId: _activeUser.id,
-        onRemoteMessage: (remoteMsg) {
+        onNewRemoteMessage: (remoteMsg) {
           final idx = _rooms.indexWhere((r) => r.id == room.id);
           if (idx == -1) return;
+
+          // Check if message already exists
           if (_rooms[idx].messages.any((m) => m.id == remoteMsg.id)) return;
 
           final updated = List<ChatMessage>.from(_rooms[idx].messages)..add(remoteMsg);
@@ -71,15 +128,10 @@ class CommunicationService extends ChangeNotifier {
           notifyListeners();
         },
       );
+      if (sub != null) {
+        _firebaseRoomSubs.add(sub);
+      }
     }
-  }
-
-  UserProfile get activeUser => _activeUser;
-
-  CommunicationService() {
-    _initializeData();
-    _startMessageShredder();
-    _startFirebaseRoomListeners();
   }
 
   void _initializeData() {
@@ -100,29 +152,9 @@ class CommunicationService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Subscribe to real-time incoming messages across internet from Firebase
-  void _startFirebaseRoomListeners() {
-    for (final room in _rooms) {
-      FirebaseSyncService.instance.subscribeToRoomMessages(
-        roomId: room.id,
-        currentUserId: MockDataService.currentUser.id,
-        onNewRemoteMessage: (remoteMsg) {
-          final idx = _rooms.indexWhere((r) => r.id == room.id);
-          if (idx == -1) return;
-
-          // Check if message already exists
-          if (_rooms[idx].messages.any((m) => m.id == remoteMsg.id)) return;
-
-          final updated = List<ChatMessage>.from(_rooms[idx].messages)..add(remoteMsg);
-          _rooms[idx] = _rooms[idx].copyWith(
-            messages: updated,
-            updatedAt: remoteMsg.timestamp,
-          );
-          notifyListeners();
-        },
-      );
-    }
-  }
+  /// Subscribe to real-time incoming messages across internet from Firebase,
+  /// tracked so subscriptions can be cancelled on dispose or user change.
+  void _startFirebaseRoomListeners() => _restartFirebaseRoomListeners();
 
   List<ChatRoom> get rooms => List.unmodifiable(_rooms);
   List<IncidentReport> get incidents => List.unmodifiable(_incidents);
@@ -906,6 +938,14 @@ class CommunicationService extends ChangeNotifier {
   void dispose() {
     _shredderTimer?.cancel();
     _callDurationTimer?.cancel();
+    for (final sub in _firebaseRoomSubs) {
+      sub.cancel();
+    }
+    _firebaseRoomSubs.clear();
+    for (final roomId in _roomsWithWsListeners.toList()) {
+      SelfHostedSyncService.instance.disconnectRoom(roomId);
+    }
+    _roomsWithWsListeners.clear();
     super.dispose();
   }
 }

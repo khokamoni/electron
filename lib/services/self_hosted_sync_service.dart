@@ -848,6 +848,15 @@ class SelfHostedSyncService {
     return null;
   }
 
+  /// Closes the WebSocket channel and subscription for a single room, allowing
+  /// the client to reconnect under a different user id without leaking sockets.
+  void disconnectRoom(String roomId) {
+    _roomSubs[roomId]?.cancel();
+    _roomSubs.remove(roomId);
+    _roomChannels[roomId]?.sink.close();
+    _roomChannels.remove(roomId);
+  }
+
   void disconnectAllWebSockets() {
     _fleetSub?.cancel();
     _fleetChannel?.sink.close();

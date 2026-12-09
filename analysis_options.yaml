@@ -5,29 +5,104 @@
 # IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
 # invoked from the command line by running `flutter analyze`.
 
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
   errors:
+    # Production-grade strictness: treat common foot-guns as errors.
+    invalid_null_aware_operator: error
+    invalid_use_of_protected_member: error
+    missing_required_param: error
+    missing_return: error
+    unnecessary_null_aware_operator: error
+    unused_element: error
+    unused_field: error
+    unused_local_variable: error
     deprecated_member_use: ignore
     unnecessary_underscores: ignore
 
-linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
-  rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+  exclude:
+    # Generated files are not hand-maintained.
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'
 
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+linter:
+  rules:
+    # Enabled beyond the flutter.yaml set to enforce clarity and safety.
+    avoid_init_to_reassign: true
+    avoid_null_checks_in_equality_operators: true
+    avoid_print: true
+    avoid_redundant_argument_values: true
+    avoid_returning_null_for_void: true
+    avoid_setters_without_getters: true
+    avoid_type_to_string: true
+    avoid_types_as_parameter_names: true
+    avoid_void_async: true
+    cancel_subscriptions: true
+    close_sinks: true
+    comment_references: true
+    constant_identifier_names: true
+    control_flow_in_finally: true
+    empty_constructor_bodies: true
+    empty_statements: true
+    hash_and_equals: true
+    implementation_imports: true
+    invariant_booleans: true
+    iterable_contains_unrelated_type: true
+    list_remove_unrelated_type: true
+    literal_only_boolean_expressions: true
+    no_adjacent_strings_in_list: true
+    no_duplicate_case_values: true
+    no_equal_then: true
+    no_logic_in_create_state: true
+    no_runtimeType_toString: true
+    non_constant_identifier_names: true
+    null_check_on_nullable_type_parameter: true
+    null_closures: true
+    omit_local_variable_types: true
+    one_member_abstracts: true
+    only_throw_errors: true
+    overridden_fields: true
+    prefer_adjacent_string_concatenation: true
+    prefer_asserts_in_initializer_lists: true
+    prefer_collection_literals: true
+    prefer_conditional_assignment: true
+    prefer_contains: true
+    prefer_equal_for_default_values: true
+    prefer_final_fields: true
+    prefer_final_in_for_each: true
+    prefer_final_locals: true
+    prefer_for_elements_to_map_fromIterable: true
+    prefer_generic_function_type_aliases: true
+    prefer_if_elements_to_conditional_expressions: true
+    prefer_initializing_formals: true
+    prefer_inlined_adds: true
+    prefer_int_literals: true
+    prefer_interpolation_to_compose_strings: true
+    prefer_is_not_empty: true
+    prefer_iterable_whereType: true
+    prefer_null_aware_operators: true
+    prefer_null_aware_method_calls: true
+    prefer_typing_uninitialized_variables: true
+    prefer_void_to_null: true
+    recursive_getters: true
+    reduce_nullable_flattening: true
+    slash_for_doc_comments: true
+    sort_constructors_first: true
+    sort_pub_dependencies: true
+    test_types_in_equals: true
+    throw_in_finally: true
+    unnecessary_await_in_return: true
+    unnecessary_const: true
+    unnecessary_constructor_name: true
+    unnecessary_lambdas: true
+    unnecessary_null_aware_assignments: true
+    unnecessary_null_checks: true
+    unnecessary_this: true
+    unrelated_type_equality_checks: true
+    unsafe_throw: true
+    valid_regexps: true
+    void_checks: true
+
+# Each lint rule can be disabled for a single line with `// ignore: rule_name`
+# or for a whole file with `// ignore_for_file: rule_name` at the top.

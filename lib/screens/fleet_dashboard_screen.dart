@@ -9,6 +9,7 @@ import '../services/self_hosted_sync_service.dart';
 import '../widgets/emergency_distress_feed_dialog.dart';
 import '../widgets/live_satellite_map.dart';
 import '../widgets/node_recordings_dialog.dart';
+import '../widgets/offline_banner.dart';
 import '../theme/app_theme.dart';
 
 class FleetDashboardScreen extends StatefulWidget {
@@ -157,6 +158,7 @@ class _FleetDashboardScreenState extends State<FleetDashboardScreen> {
       ),
       body: Column(
         children: [
+          const OfflineBanner(),
           // Passive Always-On Sensor Feeds Bar
           GestureDetector(
             onTap: () {
