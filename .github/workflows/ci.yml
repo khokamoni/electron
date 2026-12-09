@@ -29,9 +29,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Verify dependencies resolve (dry run)
-        run: flutter pub get --dry-run
-
       - name: Run Flutter analyzer
         run: flutter analyze
 
