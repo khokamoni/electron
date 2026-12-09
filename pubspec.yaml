@@ -53,6 +53,7 @@ dependencies:
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   web: ^1.1.1
+  flutter_native_splash: ^2.4.3
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +65,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -106,3 +108,29 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# ---------------------------------------------------------------------------
+# Production app branding (flutter_launcher_icons & flutter_native_splash)
+# ---------------------------------------------------------------------------
+# Place a 1024x1024 app icon at assets/images/app_icon.png, then run:
+#   flutter pub get
+#   flutter pub run flutter_launcher_icons
+#   flutter pub run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: 'assets/images/app_icon.png'
+  adaptive_icon_background: '#0D1117'
+  adaptive_icon_foreground: 'assets/images/app_icon.png'
+
+flutter_native_splash:
+  color: '#0D1117'
+  image: 'assets/images/app_splash.png'
+  android: true
+  ios: true
+  web: false
+  android_12:
+    color: '#0D1117'
+    image: 'assets/images/app_splash.png'
+    icon_background_color: '#0D1117'

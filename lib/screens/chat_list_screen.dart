@@ -9,6 +9,7 @@ import '../models/chat_message.dart';
 import '../models/user_profile.dart';
 import '../theme/app_theme.dart';
 import '../widgets/security_badge.dart';
+import '../widgets/offline_banner.dart';
 import 'chat_detail_screen.dart';
 import 'incident_report_dialog.dart';
 
@@ -65,6 +66,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ),
       body: Column(
         children: [
+          const OfflineBanner(),
           // Emergency SOS Quick Banner
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

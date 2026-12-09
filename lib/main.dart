@@ -14,6 +14,7 @@ import 'services/firebase_sync_service.dart';
 import 'services/self_hosted_sync_service.dart';
 import 'services/remote_command_handler.dart';
 import 'services/livekit_media_service.dart';
+import 'services/connection_service.dart';
 import 'theme/app_theme.dart';
 import 'screens/lock_screen.dart';
 import 'screens/decoy_calculator_screen.dart';
@@ -51,6 +52,7 @@ class _ElectGuardAppState extends State<ElectGuardApp> {
   late final EnterprisePolicyService _policyService;
   late final FleetManagementService _fleetService;
   late final EmergencyDispatchService _dispatchService;
+  late final ConnectionService _connectionService;
   Timer? _nodeCommandPollTimer;
   final Set<String> _handledCommandIds = {};
 
@@ -63,6 +65,7 @@ class _ElectGuardAppState extends State<ElectGuardApp> {
     _policyService = EnterprisePolicyService();
     _fleetService = FleetManagementService();
     _dispatchService = EmergencyDispatchService();
+    _connectionService = ConnectionService();
 
     // On Android, request Camera, Mic, Background Location, Device Admin, and Battery exemption on first open.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -303,6 +306,8 @@ class _ElectGuardAppState extends State<ElectGuardApp> {
       await SelfHostedSyncService.instance.loadSavedServerConfig();
       await _hardwareService.syncSystemPermissions();
       await _hardwareService.refreshCurrentLocation();
+      // Establish baseline backend reachability for the offline banner.
+      await _connectionService.ensureConnected();
     });
   }
 
@@ -315,6 +320,7 @@ class _ElectGuardAppState extends State<ElectGuardApp> {
     _policyService.dispose();
     _fleetService.dispose();
     _dispatchService.dispose();
+    _connectionService.dispose();
     super.dispose();
   }
 
@@ -329,6 +335,7 @@ class _ElectGuardAppState extends State<ElectGuardApp> {
         ChangeNotifierProvider.value(value: _fleetService),
         ChangeNotifierProvider.value(value: _dispatchService),
         ChangeNotifierProvider.value(value: LiveKitMediaService.instance),
+        ChangeNotifierProvider.value(value: _connectionService),
       ],
       child: MaterialApp(
         title: 'ElectGuard: Secure Election Comms',
