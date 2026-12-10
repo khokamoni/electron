@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Conference Call — BallotGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#002547',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B5F',
+        'light-on-primary-container': '#D3E4FF',
+        'light-secondary': '#3B6750',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BDEED0',
+        'light-on-secondary-container': '#073824',
+        'light-tertiary': '#763300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CCDBF3',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#DFE2EB',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C3C6CF',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ABC8F4',
+        'dark-primary': '#ABC8F4',
+        'dark-on-primary': '#0F3155',
+        'dark-primary-container': '#1B3B5F',
+        'dark-on-primary-container': '#D3E4FF',
+        'dark-secondary': '#A2D1B5',
+        'dark-on-secondary': '#073824',
+        'dark-secondary-container': '#25513C',
+        'dark-on-secondary-container': '#BDEED0',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#622900',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#43474E',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#43474E',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#426086',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface flex flex-col justify-between p-page-margin" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Conference Header -->
+    <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+      <div class="flex flex-col gap-gutter-xs min-w-0">
+        <h1 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">County Legal Desk</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">E2EE MESH · 6 ACTIVE</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">12:44</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-secondary-container text-dark-on-secondary-container shrink-0">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
+        <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">92-ECHO</span>
+      </span>
+    </header>
+
+    <!-- 2x3 Participant Grid -->
+    <main class="my-gutter-lg grid grid-cols-2 gap-gutter-md items-stretch">
+      <!-- Tile 1: Active Speaker -->
+      <article class="rounded-md bg-dark-surface-container-low border-2 border-dark-secondary p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[156px]">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-dark-secondary-container text-dark-on-secondary-container">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">graphic_eq</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Speaking</span>
+          </span>
+          <span class="material-symbols-outlined text-dark-secondary text-title-md" aria-label="Mic on">mic</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDr0DinrV7T0FW8h8EBwNOG68oE7ncPAKokHBMl4wD9OKRb0x9Rm686YaQF2K--SKROidxyrNjUB_vdAxFqLlA_fejXSu5GhcN-8mR-oiR0VNYIAKi3Mj3aRS_pSl3aVYPX_r1b-SHNmImJeGgaQ-QyJGy9pKAgtzNoTjywvjoLYolHSea_A22-mC0sLiWfTQBFsc83zUbz6i3uD44IEyPkZ0Y9hnusdlY44UDaTgN2JyKJ6PBOIg" alt="Elena Vance" class="w-11 h-11 rounded-full object-cover border border-dark-secondary shrink-0">
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-body-md font-bold text-dark-on-surface" data-design-text-token="body-md">Elena Vance</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Legal Lead</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 2: Hand Raised -->
+      <article class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[156px]">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">front_hand</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Hand Up</span>
+          </span>
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-label="Mic muted">mic_off</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCaf4C-fNTwgG97ufO9DpnvlFJLkMeVTi7CJUQDYtjs7Q9d4JznAROr1jhIhlVSP68UvQzB7tdZQsn6iP6cB9EthRW9FGratsgT5QXpmjOnpD-MSqUx6elerEiYmEAXUxhzHjEzpweh4WXsDxrW4PEkl6FrgnEK2Iw_fcuiEiQCajMMIUXb9nmaskT3lq_6N-c_iKvXFFlzPuHT-a64FXuORUOwyz8Htj4WRk6DQjYdim2aL390Ct73" alt="Marcus Chen" class="w-11 h-11 rounded-full object-cover border border-dark-outline-variant shrink-0">
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-body-md font-bold text-dark-on-surface" data-design-text-token="body-md">Precinct-14</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Marcus C.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 3: HQ Host -->
+      <article class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[156px]">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container">
+            <span class="font-label text-label-md" data-design-text-token="label-md">HQ Host</span>
+          </span>
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-label="Mic on">mic</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-11 h-11 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">HQ</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-body-md font-bold text-dark-on-surface" data-design-text-token="body-md">HQ Dispatch</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">NODE-001</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 4: Precinct-07 East -->
+      <article class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[156px]">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">NODE-029</span>
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-label="Mic muted">mic_off</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-11 h-11 rounded-full bg-dark-surface-container-highest text-dark-on-surface flex items-center justify-center font-mono text-mono-sm shrink-0">P07</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-body-md font-bold text-dark-on-surface" data-design-text-token="body-md">Precinct-07</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Muted</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 5: Legal Desk B -->
+      <article class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[156px]">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">NODE-033</span>
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-label="Mic muted">mic_off</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-11 h-11 rounded-full bg-dark-surface-container-highest text-dark-on-surface flex items-center justify-center font-mono text-mono-sm shrink-0">LDB</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-body-md font-bold text-dark-on-surface" data-design-text-token="body-md">Legal Desk B</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Muted</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 6: Local Self -->
+      <article class="rounded-md bg-dark-surface-container border border-dark-primary p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[156px]">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">YOU</span>
+          <span id="self-hand-badge" class="hidden inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">front_hand</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-11 h-11 rounded-full bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center font-mono text-mono-sm shrink-0">041</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-body-md font-bold text-dark-on-surface" data-design-text-token="body-md">Observer #041</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">District 4</span>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom Conference Dock -->
+    <footer class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="grid grid-cols-4 gap-gutter-sm">
+        <button type="button" class="flex flex-col items-center gap-gutter-xs py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic_off</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Mic</span>
+        </button>
+        <button type="button" class="flex flex-col items-center gap-gutter-xs py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">videocam_off</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Video</span>
+        </button>
+        <button id="raise-hand-btn" type="button" aria-pressed="false" class="flex flex-col items-center gap-gutter-xs py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">front_hand</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Hand</span>
+        </button>
+        <button type="button" class="flex flex-col items-center gap-gutter-xs py-gutter-sm rounded bg-dark-primary text-dark-on-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Speaker</span>
+        </button>
+      </div>
+
+      <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-error text-light-on-error hover:opacity-90">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call_end</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">End Conference</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const handBtn = document.getElementById('raise-hand-btn');
+      const badge = document.getElementById('self-hand-badge');
+      handBtn.addEventListener('click', () => {
+        const up = handBtn.getAttribute('aria-pressed') === 'true';
+        handBtn.setAttribute('aria-pressed', up ? 'false' : 'true');
+        handBtn.classList.toggle('bg-dark-tertiary-container', !up);
+        handBtn.classList.toggle('text-dark-on-tertiary-container', !up);
+        handBtn.classList.toggle('bg-dark-surface-container-high', up);
+        handBtn.classList.toggle('text-dark-on-surface', up);
+        badge.classList.toggle('hidden', up);
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:provider/provider.dart';
+import 'package:livekit_client/livekit_client.dart' as lk;
 import '../services/communication_service.dart';
 import '../services/livekit_media_service.dart';
 import '../models/call_session.dart';
-import '../theme/app_theme.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 
 class GroupCallScreen extends StatefulWidget {
   const GroupCallScreen({super.key});
@@ -21,62 +22,43 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
     final comms = context.watch<CommunicationService>();
     final livekit = context.watch<LiveKitMediaService>();
     final session = comms.activeCall;
+    final c = ballotColorsOf(context);
 
     if (session == null) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: Text('No active conference')),
+      return Scaffold(
+        backgroundColor: c.background,
+        body: Center(child: Text('No active conference', style: TextStyle(color: c.onSurfaceVariant))),
       );
     }
 
     final isVideo = session.type == CallType.video;
     final minutes = (session.durationSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (session.durationSeconds % 60).toString().padLeft(2, '0');
-
-    // Total participants = local user + remote participants
     final participants = session.participants;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D1117),
-      appBar: AppBar(
-        backgroundColor: AppTheme.surface,
-        automaticallyImplyLeading: false,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              session.title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            ),
-            Row(
-              children: [
-                const Icon(Icons.security, size: 12, color: AppTheme.primaryLight),
-                const SizedBox(width: 4),
-                Text(
-                  'Conference E2EE • $minutes:$seconds',
-                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                ),
-              ],
-            ),
-          ],
-        ),
+      backgroundColor: const Color(0xFF051425),
+      appBar: BallotAppBar(
+        leading: const SizedBox(width: 40),
+        title: session.title,
+        subtitle: 'Conference E2EE • $minutes:$seconds',
         actions: [
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            margin: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterSm, vertical: BallotSpace.gutterXs),
+            padding: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterSm, vertical: BallotSpace.gutterXs),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+              color: c.primary.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(BallotRadius.md),
+              border: Border.all(color: c.primary.withOpacity(0.4), width: 1),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.people_alt, size: 14, color: AppTheme.primaryLight),
+                const Icon(Icons.people_alt, size: 14, color: Color(0xFF3FB950)),
                 const SizedBox(width: 4),
                 Text(
                   '${participants.length + 1} LIVE',
-                  style: const TextStyle(color: AppTheme.primaryLight, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Color(0xFF3FB950), fontSize: 11, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -109,7 +91,7 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                         isVideoOn: isVideo && session.isLocalVideoEnabled,
                         videoTrack: isVideo && session.isLocalVideoEnabled ? livekit.localVideoTrack : null,
                         isLocal: true,
-                        accentColor: AppTheme.accentCyan,
+                        accentColor: const Color(0xFF58A6FF),
                       );
                     }
 
@@ -125,7 +107,7 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                       isVideoOn: isVideo && p.isVideoEnabled,
                       videoTrack: remoteTrack,
                       isLocal: false,
-                      accentColor: AppTheme.primary,
+                      accentColor: c.primary,
                     );
                   },
                 ),
@@ -138,18 +120,18 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppTheme.warning.withOpacity(0.2),
+                  color: const Color(0xFFD29922).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.warning),
+                  border: Border.all(color: const Color(0xFFD29922)),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.front_hand, color: AppTheme.warning, size: 16),
+                    Icon(Icons.front_hand, color: Color(0xFFD29922), size: 16),
                     SizedBox(width: 6),
                     Text(
                       'Your hand is raised for speaking priority',
-                      style: TextStyle(color: AppTheme.warning, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: Color(0xFFD29922), fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -158,14 +140,14 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
             // In-Call Action Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: AppTheme.surface,
+              color: c.surface,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   // Mic Mute
                   _actionButton(
                     icon: session.isLocalMicMuted ? Icons.mic_off : Icons.mic,
-                    color: session.isLocalMicMuted ? AppTheme.danger : AppTheme.surfaceElevated,
+                    color: session.isLocalMicMuted ? c.error : c.surfaceElevated,
                     tooltip: session.isLocalMicMuted ? 'Unmute' : 'Mute',
                     onTap: () => comms.toggleCallMic(),
                   ),
@@ -173,14 +155,14 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                   if (isVideo)
                     _actionButton(
                       icon: session.isLocalVideoEnabled ? Icons.videocam : Icons.videocam_off,
-                      color: !session.isLocalVideoEnabled ? AppTheme.danger : AppTheme.surfaceElevated,
+                      color: !session.isLocalVideoEnabled ? c.error : c.surfaceElevated,
                       tooltip: 'Toggle Camera',
                       onTap: () => comms.toggleCallVideo(),
                     ),
                   // Raise Hand
                   _actionButton(
                     icon: Icons.front_hand,
-                    color: _handRaised ? AppTheme.warning : AppTheme.surfaceElevated,
+                    color: _handRaised ? const Color(0xFFD29922) : c.surfaceElevated,
                     tooltip: 'Raise Hand',
                     onTap: () {
                       setState(() {
@@ -198,7 +180,7 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                       width: 52,
                       height: 52,
                       decoration: const BoxDecoration(
-                        color: AppTheme.danger,
+                        color: Color(0xFFF85149),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.call_end, color: Colors.white, size: 24),
@@ -225,10 +207,10 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF21262D),
+        borderRadius: BorderRadius.circular(BallotRadius.md),
         border: Border.all(
-          color: isSpeaking ? accentColor : AppTheme.surfaceBorder,
+          color: isSpeaking ? accentColor : const Color(0xFF30363D),
           width: isSpeaking ? 2 : 1,
         ),
       ),
@@ -249,14 +231,14 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
             )
           else
             Container(
-              color: AppTheme.surfaceElevated,
+              color: const Color(0xFF21262D),
               child: Center(
                 child: Container(
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppTheme.surfaceBorder,
+                    color: const Color(0xFF30363D),
                     border: Border.all(
                       color: isSpeaking ? accentColor : Colors.transparent,
                       width: 2,
@@ -296,7 +278,7 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                   Icon(
                     isMuted ? Icons.mic_off : Icons.mic,
                     size: 13,
-                    color: isMuted ? AppTheme.danger : AppTheme.primaryLight,
+                    color: isMuted ? c.error : const Color(0xFF3FB950),
                   ),
                 ],
               ),
@@ -343,7 +325,7 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          border: Border.all(color: AppTheme.surfaceBorder),
+          border: Border.all(color: const Color(0xFF30363D)),
         ),
         child: Icon(icon, color: Colors.white, size: 20),
       ),

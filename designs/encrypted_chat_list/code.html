@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encrypted Chat List — BallotGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#002547',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B5F',
+        'light-on-primary-container': '#D3E4FF',
+        'light-secondary': '#3B6750',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BDEED0',
+        'light-on-secondary-container': '#073824',
+        'light-tertiary': '#763300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CCDBF3',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#DFE2EB',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C3C6CF',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ABC8F4',
+        'dark-primary': '#ABC8F4',
+        'dark-on-primary': '#0F3155',
+        'dark-primary-container': '#1B3B5F',
+        'dark-on-primary-container': '#D3E4FF',
+        'dark-secondary': '#A2D1B5',
+        'dark-on-secondary': '#073824',
+        'dark-secondary-container': '#25513C',
+        'dark-on-secondary-container': '#BDEED0',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#622900',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#43474E',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#43474E',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#426086',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col">
+      <!-- Top App Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-primary text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield_lock</span>
+          <div class="flex flex-col">
+            <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Encrypted Comms</h1>
+            <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">SIGNAL E2EE · ONLINE</span>
+          </div>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Create new encrypted chat or group" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit_square</span>
+        </button>
+      </header>
+
+      <main class="px-page-margin py-gutter-lg pb-24 flex flex-col gap-gutter-lg">
+        <!-- SOS Panic Banner -->
+        <aside aria-label="Active SOS alert" class="rounded-md bg-light-error-container text-light-on-error-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">emergency_share</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md" data-design-text-token="title-md">SOS Active · Precinct-09</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">14:19 UTC · Ballot Tamper Report</span>
+            </div>
+          </div>
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-error text-light-on-error font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Inspect</span>
+          </button>
+        </aside>
+
+        <!-- Channel Filters -->
+        <div role="tablist" aria-label="Channel filters" class="flex items-center gap-gutter-xs overflow-x-auto">
+          <button type="button" role="tab" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">All (4)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Precincts</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Legal</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">HQ</span>
+          </button>
+        </div>
+
+        <!-- Encrypted Room List -->
+        <ul class="divide-y divide-light-outline-variant rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+          <li class="px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-mono text-mono-sm shrink-0">HQ</div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">HQ Rapid Response</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Evidence SHA-256 verified for P-14</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14:26</span>
+              <span class="px-gutter-xs py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md tabular-nums" data-design-text-token="label-md">2</span>
+            </div>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDr0DinrV7T0FW8h8EBwNOG68oE7ncPAKokHBMl4wD9OKRb0x9Rm686YaQF2K--SKROidxyrNjUB_vdAxFqLlA_fejXSu5GhcN-8mR-oiR0VNYIAKi3Mj3aRS_pSl3aVYPX_r1b-SHNmImJeGgaQ-QyJGy9pKAgtzNoTjywvjoLYolHSea_A22-mC0sLiWfTQBFsc83zUbz6i3uD44IEyPkZ0Y9hnusdlY44UDaTgN2JyKJ6PBOIg" alt="Elena Vance" class="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Elena Vance · Legal</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Voice note (0:24) · Disappearing 24h</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14:12</span>
+              <span class="material-symbols-outlined text-light-secondary text-body-md" aria-hidden="true">done_all</span>
+            </div>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCaf4C-fNTwgG97ufO9DpnvlFJLkMeVTi7CJUQDYtjs7Q9d4JznAROr1jhIhlVSP68UvQzB7tdZQsn6iP6cB9EthRW9FGratsgT5QXpmjOnpD-MSqUx6elerEiYmEAXUxhzHjEzpweh4WXsDxrW4PEkl6FrgnEK2Iw_fcuiEiQCajMMIUXb9nmaskT3lq_6N-c_iKvXFFlzPuHT-a64FXuORUOwyz8Htj4WRk6DQjYdim2aL390Ct73" alt="Marcus Chen" class="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Precinct-14 Observers</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">GPS Beacon pinned at North Gate</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">13:45</span>
+            </div>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-full bg-light-surface-container-high text-light-primary flex items-center justify-center font-mono text-mono-sm shrink-0">D4</div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">District 4 Chain-of-Custody</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Seal #88412 photo archived</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">11:30</span>
+            </div>
+          </li>
+        </ul>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation Shell (Matches Calls Tab & Safety Vault) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-lg py-gutter-sm z-30">
+      <ul class="grid grid-cols-3 gap-gutter-xs">
+        <li>
+          <a href="#comms" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded bg-light-surface-container text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Comms</span>
+          </a>
+        </li>
+        <li>
+          <a href="#calls" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">call</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Calls</span>
+          </a>
+        </li>
+        <li>
+          <a href="#vault" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Vault</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>

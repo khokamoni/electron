@@ -7,9 +7,8 @@ import '../services/security_service.dart';
 import '../models/chat_room.dart';
 import '../models/chat_message.dart';
 import '../models/user_profile.dart';
-import '../theme/app_theme.dart';
-import '../widgets/security_badge.dart';
-import '../widgets/offline_banner.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 import 'chat_detail_screen.dart';
 import 'incident_report_dialog.dart';
 
@@ -21,13 +20,16 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
-  int _selectedFilterIndex = 0; // 0 = All, 1 = Polling Groups, 2 = Direct
+  int _selectedFilterIndex = 0; // 0 = All, 1 = Precincts, 2 = Legal, 3 = HQ
 
   @override
   Widget build(BuildContext context) {
     final comms = context.watch<CommunicationService>();
     final hardware = context.watch<HardwareAccessService>();
+    final sec = context.watch<SecurityService>();
     final rooms = comms.rooms;
+    final c = ballotColorsOf(context);
+    final t = ballotTextOf(context, c.onSurface);
 
     final filteredRooms = rooms.where((room) {
       if (_selectedFilterIndex == 1) return room.type == RoomType.group;
@@ -36,22 +38,19 @@ class _ChatListScreenState extends State<ChatListScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('ELECTGUARD COMMS'),
+      backgroundColor: c.background,
+      appBar: BallotAppBar(
+        leading: Icon(BallotIcon.shieldLock, color: c.primary, size: 22),
+        title: 'Encrypted Comms',
+        subtitle: 'SIGNAL E2EE · ONLINE',
         actions: [
-          HardwarePrivacyIndicator(
-            isCamActive: hardware.isCameraActive,
-            isMicActive: hardware.isMicActive,
-            isGpsActive: hardware.isLocationBroadcasting,
-          ),
           IconButton(
-            icon: const Icon(Icons.add_comment_rounded, color: AppTheme.accentCyan),
+            icon: Icon(BallotIcon.editSquare, color: c.primary, size: 22),
             tooltip: 'New 1:1 or Group Chat',
             onPressed: () => _showNewChatDialog(context),
           ),
           IconButton(
-            icon: const Icon(Icons.add_alert_rounded, color: AppTheme.warning),
+            icon: Icon(Icons.add_alert_rounded, color: c.error, size: 22),
             tooltip: 'Log Election Incident',
             onPressed: () {
               showDialog(
@@ -66,67 +65,67 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ),
       body: Column(
         children: [
-          const OfflineBanner(),
-          // Emergency SOS Quick Banner
+          // SOS Panic Banner
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            color: AppTheme.danger.withOpacity(0.12),
+            width: double.infinity,
+            color: c.errorContainer,
+            padding: const EdgeInsets.all(BallotSpace.gutterMd),
             child: Row(
               children: [
-                const Icon(Icons.shield, color: AppTheme.danger, size: 20),
-                const SizedBox(width: 8),
-                const Expanded(
+                Icon(BallotIcon.emergencyShare, size: 22, color: c.error),
+                const SizedBox(width: BallotSpace.gutterSm),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'HIGH-SECURITY ACTIVE DEPLOYMENT',
-                        style: TextStyle(color: AppTheme.danger, fontSize: 11, fontWeight: FontWeight.bold),
+                        'SOS Active · Precinct-09',
+                        style: t.titleMd.copyWith(fontFamily: 'Archivo', fontWeight: FontWeight.w600, color: c.onErrorContainer),
                       ),
                       Text(
-                        'All channels encrypted. Quantum-resistant forward secrecy enabled.',
-                        style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                        '14:19 UTC · Ballot Tamper Report',
+                        style: t.monoSm.copyWith(fontSize: 11, color: c.onErrorContainer),
                       ),
                     ],
                   ),
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.danger,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    minimumSize: Size.zero,
-                  ),
-                  onPressed: () {
-                    final loc = hardware.currentLocation;
-                    comms.broadcastEmergencySos(
-                      lat: loc.latitude,
-                      lng: loc.longitude,
-                      currentStation: loc.stationName,
-                      reason: 'Urgent assistance requested by field observer at station gate.',
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('🚨 SOS Broadcast dispatched to all units & Legal Desk.'),
-                        backgroundColor: AppTheme.danger,
-                      ),
-                    );
-                  },
-                  child: const Text('SOS PANIC', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                BallotPrimaryButton(
+                  onPressed: () {},
+                  child: const Text('Inspect'),
                 ),
               ],
             ),
           ),
 
-          // Channel Filter Chips
+          // Channel Filters
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: BallotSpace.pageMargin, vertical: BallotSpace.gutterSm),
             child: Row(
               children: [
-                _filterChip(0, 'All Channels (${rooms.length})'),
-                const SizedBox(width: 8),
-                _filterChip(1, 'Observer Groups'),
-                const SizedBox(width: 8),
-                _filterChip(2, 'Direct Comms'),
+                BallotFilterChip(
+                  label: 'All (${rooms.length})',
+                  selected: _selectedFilterIndex == 0,
+                  onTap: () => setState(() => _selectedFilterIndex = 0),
+                ),
+                const SizedBox(width: BallotSpace.gutterXs),
+                BallotFilterChip(
+                  label: 'Precincts',
+                  selected: _selectedFilterIndex == 1,
+                  onTap: () => setState(() => _selectedFilterIndex = 1),
+                ),
+                const SizedBox(width: BallotSpace.gutterXs),
+                BallotFilterChip(
+                  label: 'Legal',
+                  selected: _selectedFilterIndex == 2,
+                  onTap: () => setState(() => _selectedFilterIndex = 2),
+                ),
+                const SizedBox(width: BallotSpace.gutterXs),
+                BallotFilterChip(
+                  label: 'HQ',
+                  selected: _selectedFilterIndex == 3,
+                  onTap: () => setState(() => _selectedFilterIndex = 3),
+                ),
               ],
             ),
           ),
@@ -134,159 +133,73 @@ class _ChatListScreenState extends State<ChatListScreen> {
           // Room List
           Expanded(
             child: filteredRooms.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'No communications active.\nData may have been sanitized/zeroized.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
+                      style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
                     ),
                   )
                 : ListView.separated(
                     itemCount: filteredRooms.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, __) => Divider(height: 1, color: c.outlineVariant),
                     itemBuilder: (context, index) {
                       final room = filteredRooms[index];
-                      return _buildRoomTile(room);
+                      final lastMsg = room.lastMessage;
+                      final timeStr = lastMsg != null ? DateFormat('HH:mm').format(lastMsg.timestamp) : '';
+                      final isGroup = room.type == RoomType.group;
+
+                      return BallotRoomListItem(
+                        avatar: isGroup
+                            ? Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: c.primary.withOpacity(0.15),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: c.primary.withOpacity(0.5), width: 1),
+                                ),
+                                child: const Icon(Icons.groups_outlined, color: Color(0xFFABC8F4), size: 20),
+                              )
+                            : CircleAvatar(
+                                radius: 20,
+                                backgroundColor: c.surfaceContainerLow,
+                                child: Text(
+                                  room.participants.isNotEmpty ? room.participants.first.avatarInitials : 'EC',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF3FB950), fontSize: 16),
+                                ),
+                              ),
+                        title: room.name,
+                        subtitle: _getLastMessagePreview(lastMsg),
+                        time: timeStr,
+                        unreadCount: room.unreadCount,
+                        onTap: () {
+                          context.read<CommunicationService>().markRoomAsRead(room.id);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => ChatDetailScreen(roomId: room.id)),
+                          );
+                        },
+                      );
                     },
                   ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppTheme.primary,
-        tooltip: 'New Encrypted Operation Group',
+      floatingActionButton: BallotPrimaryButton(
         onPressed: () => _showNewChannelDialog(context),
-        child: const Icon(Icons.chat_bubble_outline, color: Colors.white),
-      ),
-    );
-  }
-
-  Widget _filterChip(int index, String label) {
-    final isSelected = _selectedFilterIndex == index;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedFilterIndex = index;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.accentCyan.withOpacity(0.2) : AppTheme.surfaceElevated,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: isSelected ? AppTheme.accentCyan : AppTheme.surfaceBorder),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? AppTheme.accentCyan : AppTheme.textSecondary,
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRoomTile(ChatRoom room) {
-    final lastMsg = room.lastMessage;
-    final timeStr = lastMsg != null ? DateFormat('HH:mm').format(lastMsg.timestamp) : '';
-    final isGroup = room.type == RoomType.group;
-
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      onTap: () {
-        context.read<CommunicationService>().markRoomAsRead(room.id);
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => ChatDetailScreen(roomId: room.id)),
-        );
-      },
-      leading: Stack(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: isGroup ? const Color(0xFF1E2836) : AppTheme.surfaceElevated,
-              shape: BoxShape.circle,
-              border: Border.all(color: isGroup ? AppTheme.accentCyan.withOpacity(0.5) : AppTheme.surfaceBorder),
-            ),
-            child: Center(
-              child: isGroup
-                  ? const Icon(Icons.groups_outlined, color: AppTheme.accentCyan, size: 24)
-                  : Text(
-                      room.participants.isNotEmpty ? room.participants.first.avatarInitials : 'EC',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryLight, fontSize: 16),
-                    ),
-            ),
-          ),
-          if (room.isEncrypted)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: AppTheme.background,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock, size: 12, color: AppTheme.primaryLight),
-              ),
-            ),
-        ],
-      ),
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              room.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppTheme.textPrimary,
-                fontWeight: room.unreadCount > 0 ? FontWeight.bold : FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          Text(
-            timeStr,
-            style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
-          ),
-        ],
-      ),
-      subtitle: Row(
-        children: [
-          if (room.disappearingMessagesTtl > 0) ...[
-            const Icon(Icons.timer_outlined, size: 12, color: AppTheme.warning),
-            const SizedBox(width: 4),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.chat_bubble_outline, size: 20),
+            SizedBox(width: 8),
+            Text('New Group'),
           ],
-          Expanded(
-            child: Text(
-              _getLastMessagePreview(lastMsg),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: room.unreadCount > 0 ? AppTheme.textPrimary : AppTheme.textMuted,
-                fontSize: 12,
-              ),
-            ),
-          ),
-          if (room.unreadCount > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppTheme.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${room.unreadCount}',
-                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ),
-        ],
+        ),
+      ),
+      bottomNavigationBar: BallotBottomNav3(
+        currentIndex: 0,
+        onTap: (index) {},
       ),
     );
   }
@@ -312,14 +225,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        title: const Text('Create Observer Room'),
+        backgroundColor: ballotColorsOf(context).surface,
+        title: const Text('Create Observer Room', style: TextStyle(fontSize: 15)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
               'Create a newly keyed, multi-party channel for polling observers and legal teams.',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+              style: TextStyle(color: Color(0xFF43474E), fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -332,11 +245,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
         ),
         actions: [
           TextButton(
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+            child: const Text('Cancel', style: TextStyle(fontSize: 11)),
             onPressed: () => Navigator.pop(ctx),
           ),
-          ElevatedButton(
-            child: const Text('Create Channel'),
+          BallotPrimaryButton(
             onPressed: () {
               final name = titleController.text.trim();
               if (name.isEmpty) return;
@@ -347,6 +259,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 MaterialPageRoute(builder: (_) => ChatDetailScreen(roomId: room.id)),
               );
             },
+            child: const Text('Create Channel'),
           ),
         ],
       ),
@@ -365,7 +278,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.surfaceElevated,
+          backgroundColor: ballotColorsOf(context).surfaceElevated,
           title: Text(
             isGroupMode ? 'Create Group Chat' : 'New 1:1 / Group Chat',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -378,7 +291,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: ChoiceChip(
+                      child: FilterChip(
                         label: const Text('1:1 Direct', style: TextStyle(fontSize: 11)),
                         selected: !isGroupMode,
                         onSelected: (_) => setDialogState(() => isGroupMode = false),
@@ -386,7 +299,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: ChoiceChip(
+                      child: FilterChip(
                         label: const Text('Group Chat', style: TextStyle(fontSize: 11)),
                         selected: isGroupMode,
                         onSelected: (_) => setDialogState(() => isGroupMode = true),
@@ -410,7 +323,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Text(
                       'No other users/nodes registered yet. Add Exit Nodes in Admin Panel.',
-                      style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                      style: TextStyle(color: Color(0xFF6E7681), fontSize: 12),
                     ),
                   )
                 else
@@ -427,8 +340,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             dense: true,
                             value: checked,
                             title: Text(peer.name, style: const TextStyle(fontSize: 13)),
-                            subtitle: Text('${peer.entity} • ${peer.accountType == UserAccountType.admin ? "ADMIN" : "EXIT NODE"}',
-                                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                            subtitle: Text('${peer.entity} • ${peer.accountType.toString().split('.').last.toUpperCase()}',
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF6E7681))),
                             onChanged: (val) {
                               setDialogState(() {
                                 if (val == true) {
@@ -444,13 +357,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           dense: true,
                           leading: CircleAvatar(
                             radius: 16,
-                            backgroundColor: AppTheme.primary.withValues(alpha: 0.2),
-                            child: Text(peer.avatarInitials, style: const TextStyle(fontSize: 11, color: AppTheme.primaryLight)),
+                            backgroundColor: const Color(0xFF2EA043).withValues(alpha: 0.2),
+                            child: Text(peer.avatarInitials, style: const TextStyle(fontSize: 11, color: Color(0xFF3FB950))),
                           ),
                           title: Text(peer.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                          subtitle: Text('${peer.entity} • ${peer.accountType == UserAccountType.admin ? "ADMIN" : "EXIT NODE"}',
-                              style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                          trailing: const Icon(Icons.chevron_right, size: 18, color: AppTheme.accentCyan),
+                          subtitle: Text('${peer.entity} • ${peer.accountType.toString().split('.').last.toUpperCase()}',
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF6E7681))),
+                          trailing: const Icon(Icons.chevron_right, size: 18, color: Color(0xFF58A6FF)),
                           onTap: () {
                             final room = comms.startDirectChat(peer);
                             Navigator.pop(ctx);
@@ -469,10 +382,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+              child: const Text('Cancel', style: TextStyle(fontSize: 11)),
             ),
             if (isGroupMode)
-              ElevatedButton(
+              BallotPrimaryButton(
                 onPressed: () {
                   final name = groupNameCtrl.text.trim();
                   if (name.isEmpty || selectedIds.isEmpty) return;

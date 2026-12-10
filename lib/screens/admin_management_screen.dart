@@ -9,8 +9,8 @@ import '../services/security_service.dart';
 import '../services/firebase_sync_service.dart';
 import '../services/self_hosted_sync_service.dart';
 import '../services/android_mdm_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/server_settings_dialog.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 import 'fleet_dashboard_screen.dart';
 import 'node_detail_control_screen.dart';
 
@@ -21,11 +21,10 @@ class AdminManagementScreen extends StatefulWidget {
   State<AdminManagementScreen> createState() => _AdminManagementScreenState();
 }
 
-class _AdminManagementScreenState extends State<AdminManagementScreen> with SingleTickerProviderStateMixin {
+class _AdminManagementScreenState extends State<AdminManagementScreen> {
   bool _isAuthenticated = false;
   final TextEditingController _adminPinController = TextEditingController();
   String? _error;
-  late AnimationController _pinPulseController;
 
   void _verifyAdmin() {
     final sec = context.read<SecurityService>();
@@ -37,9 +36,6 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
     } else {
       setState(() {
         _error = 'Invalid Organization Admin Key. Action logged.';
-        // Pulse error state
-        _pinPulseController.reset();
-        _pinPulseController.forward();
       });
     }
   }
@@ -47,12 +43,6 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
   @override
   void initState() {
     super.initState();
-    _pinPulseController = AnimationController(
-      vsync: this,
-      duration: AppTheme.motionFast,
-    )..repeat(reverse: true);
-
-    // Load users from backend so previously created exit nodes appear here
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final sec = context.read<SecurityService>();
       if (sec.isAdmin) {
@@ -64,62 +54,197 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
   @override
   void dispose() {
     _adminPinController.dispose();
-    _pinPulseController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final sec = context.watch<SecurityService>();
+    final c = ballotColorsOf(context);
+
     if (!sec.isAdmin) {
-      return _buildNoAdminContext();
+      return Scaffold(
+        backgroundColor: c.background,
+        appBar: AppBar(title: const Text('ADMIN PORTAL'), backgroundColor: c.surface),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_person_outlined, size: 48, color: Color(0xFFF85149)),
+                SizedBox(height: 12),
+                Text(
+                  'ADMIN ROLE REQUIRED',
+                  style: TextStyle(color: Color(0xFFF0F6FC), fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Exit Node users cannot access the Admin Management & Monitoring Portal.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFF8B949E), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
-    if (!_isAuthenticated && !sec.isAdmin) {
-      return _buildAdminAuthGate();
+    if (!_isAuthenticated) {
+      return _buildAdminAuthGate(context, c);
     }
 
     final policyService = context.watch<EnterprisePolicyService>();
     final policy = policyService.policy;
-    final auditLogs = policyService.auditLog;
     final timeStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(policy.lastSync);
 
-    return _buildAuthenticatedView(context, sec, policyService, policy, auditLogs, timeStr);
-  }
-
-  Widget _buildNoAdminContext() {
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(title: const Text('ADMIN PORTAL')),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.lock_person_outlined, size: 48, color: AppTheme.danger),
-              SizedBox(height: 12),
-              Text(
-                'ADMIN ROLE REQUIRED',
-                style: TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 6),
-              Text(
-                'Exit Node users cannot access the Admin Management & Monitoring Portal.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
-              ),
-            ],
+      backgroundColor: c.background,
+      appBar: BallotAppBar(
+        leading: Icon(BallotIcon.adminPanelSettings, color: c.primary, size: 22),
+        title: 'Admin Portal',
+        subtitle: 'HQ COMMAND · DISTRICT 4',
+        actions: [
+          BallotSecondaryButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FleetDashboardScreen()),
+            ),
+            child: const Text('Fleet Map'),
           ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(BallotSpace.pageMargin),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Broadcast Alert Card
+            Container(
+              padding: const EdgeInsets.all(BallotSpace.gutterLg),
+              decoration: BoxDecoration(
+                color: c.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(BallotRadius.md),
+                border: Border.all(color: c.outlineVariant, width: 1),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Broadcast Alert',
+                        style: TextStyle(
+                          fontFamily: 'Archivo',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: c.onSurface,
+                        ),
+                      ),
+                      Text(
+                        '18 NODES',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontFamily: 'Source Code Pro',
+                          color: c.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: BallotSpace.gutterMd),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: 'Priority directive to all precincts...',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(BallotRadius.md),
+                              borderSide: BorderSide(color: c.outlineVariant),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(BallotRadius.md),
+                              borderSide: BorderSide(color: c.outlineVariant),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(BallotRadius.md),
+                              borderSide: BorderSide(color: c.primary, width: 1.5),
+                            ),
+                            filled: true,
+                            fillColor: c.surfaceContainerLowest,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterMd, vertical: BallotSpace.gutterSm),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: BallotSpace.gutterSm),
+                      BallotPrimaryButton(
+                        onPressed: () {},
+                        child: const Text('Broadcast'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: BallotSpace.gutterLg),
+
+            // Provision Observer Action
+            Row(
+              children: [
+                Text(
+                  'Provisioned Observers',
+                  style: TextStyle(
+                    fontFamily: 'Archivo',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: c.onSurface,
+                  ),
+                ),
+                const Spacer(),
+                BallotSecondaryButton(
+                  onPressed: () => _showCreateExitNodeDialog(context, sec),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_add, size: 16),
+                      SizedBox(width: 8),
+                      Text('Provision User'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: BallotSpace.gutterMd),
+
+            // Observer Directory with Reset PIN & Revoke
+            ...sec.registeredUsers.map((u) {
+              final isCurrent = sec.currentUser?.id == u.id;
+              return BallotObserverListItem(
+                name: u.name,
+                subtitle: '${u.entity} • ${u.accountType.toString().split('.').last.toUpperCase()}',
+                role: u.isAdmin ? 'ADMIN' : 'EXIT NODE',
+                onResetPin: () => _showResetPinDialog(context, sec, u),
+                onRevoke: () {
+                  if (isCurrent) return;
+                  sec.deleteRegisteredUser(u.id);
+                  SelfHostedSyncService.instance.revokeUser(u.id);
+                },
+              );
+            }).toList(),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildAdminAuthGate() {
+  Widget _buildAdminAuthGate(BuildContext context, Color c) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(title: const Text('ADMIN AUTHENTICATION')),
+      backgroundColor: c.background,
+      appBar: AppBar(title: const Text('ADMIN AUTHENTICATION'), backgroundColor: c.surface),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(28.0),
@@ -130,51 +255,60 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
                 width: 70,
                 height: 70,
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: c.surfaceElevated,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.accentCyan),
+                  border: Border.all(color: c.primary),
                 ),
-                child: const Icon(Icons.admin_panel_settings, size: 36, color: AppTheme.accentCyan),
+                child: const Icon(Icons.admin_panel_settings, size: 36, color: Color(0xFF58A6FF)),
               ),
               const SizedBox(height: 18),
               const Text(
                 'ORGANIZATION ADMIN CONSOLE',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textPrimary, letterSpacing: 1),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFFF0F6FC), letterSpacing: 1),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Enter Organization Administrator PIN to access device policy, hardware lockout controls, and compliance overrides.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 12, color: Color(0xFF8B949E)),
               ),
               const SizedBox(height: 20),
-              Tooltip(
-                message: 'Enter Organization Admin PIN',
-                child: TextField(
-                  controller: _adminPinController,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20, letterSpacing: 4, fontWeight: FontWeight.bold),
-                  decoration: const InputDecoration(
-                    hintText: 'Enter Organization Admin PIN',
+              TextField(
+                controller: _adminPinController,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 20, letterSpacing: 4, fontWeight: FontWeight.bold),
+                decoration: InputDecoration(
+                  hintText: 'Enter Organization Admin PIN',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(BallotRadius.md),
+                    borderSide: BorderSide(color: c.outlineVariant),
                   ),
-                  onSubmitted: (_) => _verifyAdmin(),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(BallotRadius.md),
+                    borderSide: BorderSide(color: c.outlineVariant),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(BallotRadius.md),
+                    borderSide: BorderSide(color: c.primary, width: 1.5),
+                  ),
+                  filled: true,
+                  fillColor: c.surfaceElevated,
                 ),
+                onSubmitted: (_) => _verifyAdmin(),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                // Pulse error text
-                FadeTransition(
-                  opacity: Tween<double>(begin: 1, end: 0.7).animate(_pinPulseController),
-                  child: Text(_error!,
-                      style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: Color(0xFFF85149), fontSize: 12),
                 ),
               ],
               const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: BallotPrimaryButton(
                   onPressed: _verifyAdmin,
                   child: const Text('ACCESS MDM DASHBOARD'),
                 ),
@@ -182,256 +316,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildAuthenticatedView(
-      BuildContext context,
-      SecurityService sec,
-      EnterprisePolicyService policyService,
-      EnterprisePolicy policy,
-      List<dynamic> auditLogs,
-      String timeStr,
-      ) {
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: _buildAppBar(context, sec, policyService, policy),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-
-                // Exit Node & Admin User Management Portal
-                _buildExitNodeUsersSection(context, sec),
-
-                const SizedBox(height: 16),
-
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.radar, color: AppTheme.accentCyan),
-                    title: const Text('Fleet GPS & Sensor Command', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    subtitle: const Text('Open live satellite map, passive feeds, and fleet controls', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                    trailing: const Icon(Icons.chevron_right, color: AppTheme.accentCyan),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const FleetDashboardScreen()),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  AppBar _buildAppBar(
-      BuildContext context,
-      SecurityService sec,
-      EnterprisePolicyService policyService,
-      EnterprisePolicy policy,
-      ) {
-    return AppBar(
-      title: const Text('ORGANIZATION MDM CONSOLE'),
-      actions: [
-        IconButton(
-          tooltip: 'Configure Server & LiveKit URLs',
-          icon: const Icon(Icons.dns_outlined, color: AppTheme.accentCyan, size: 20),
-          onPressed: () {
-            showDialog(
-              context: context,
-              builder: (_) => const ServerSettingsDialog(),
-            );
-          },
-        ),
-        IconButton(
-          tooltip: 'Sync Policy Heartbeat with Commission Central',
-          icon: const Icon(Icons.sync, color: AppTheme.accentCyan, size: 20),
-          onPressed: () {
-            policyService.syncPolicyNow();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Synced policy with Commission Central Server.'),
-                backgroundColor: AppTheme.primary,
-              ),
-            );
-          },
-        ),
-        IconButton(
-          tooltip: 'Exit Admin Console',
-          icon: const Icon(Icons.exit_to_app, color: AppTheme.danger, size: 20),
-          onPressed: () {
-            setState(() {
-              _isAuthenticated = false;
-              _adminPinController.clear();
-            });
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildExitNodeUsersSection(BuildContext context, SecurityService sec) {
-    final users = sec.registeredUsers;
-    final exitNodes = users.where((u) => u.accountType == UserAccountType.exitNode).toList();
-    final admins = users.where((u) => u.accountType == UserAccountType.admin).toList();
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.accentCyan.withValues(alpha: 0.45)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'EXIT NODE & USER PORTAL',
-                style: TextStyle(color: AppTheme.accentCyan, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.6),
-              ),
-              Tooltip(
-                message: 'Add Exit Node user',
-                child: TextButton.icon(
-                  icon: const Icon(Icons.person_add, size: 16, color: AppTheme.primaryLight),
-                  label: const Text('Add Exit Node', style: TextStyle(color: AppTheme.primaryLight, fontSize: 11)),
-                  onPressed: () => _showCreateExitNodeDialog(context, sec),
-                ),
-              ),
-            ],
-          ),
-          Text(
-            'Admins: ${admins.length}  •  Exit Node Users: ${exitNodes.length}',
-            style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppTheme.primaryLight),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  icon: const Icon(Icons.security_update_good, size: 14, color: AppTheme.primaryLight),
-                  label: const Text('OS Device Admin', style: TextStyle(fontSize: 10, color: AppTheme.primaryLight)),
-                  onPressed: () => AndroidMdmService.requestDeviceAdmin(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.danger,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  icon: const Icon(Icons.campaign, size: 14),
-                  label: const Text('Broadcast Alert', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                  onPressed: () => _showBroadcastDialog(context),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentCyan,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  icon: const Icon(Icons.tune, size: 14),
-                  label: const Text('Node Control Panel', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const FleetDashboardScreen()),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (users.isEmpty)
-            const Text(
-              'No provisioned users yet.',
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
-            )
-          else
-            ...users.map((u) {
-              final isCurrent = sec.currentUser?.id == u.id;
-              return ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                onTap: !u.isAdmin
-                    ? () {
-                        final devId = context.read<FleetManagementService>().ensureNodeEntry(u);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => NodeDetailControlScreen(deviceId: devId),
-                          ),
-                        );
-                      }
-                    : null,
-                leading: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: u.isAdmin
-                      ? AppTheme.accentCyan.withValues(alpha: 0.2)
-                      : AppTheme.primary.withValues(alpha: 0.2),
-                  child: Text(
-                    u.avatarInitials,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: u.isAdmin ? AppTheme.accentCyan : AppTheme.primaryLight,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  '${u.name}${isCurrent ? " (You)" : ""}',
-                  style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  '${u.entity} • ${u.isAdmin ? "ADMIN" : "EXIT NODE"}',
-                  style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: 'Reset User PIN',
-                      icon: const Icon(Icons.key_outlined, size: 18, color: AppTheme.accentCyan),
-                      onPressed: () => _showResetPinDialog(context, sec, u),
-                    ),
-                    if (isCurrent)
-                      const Icon(Icons.verified_user, size: 16, color: AppTheme.primaryLight)
-                    else
-                      IconButton(
-                        tooltip: 'Revoke User',
-                        icon: const Icon(Icons.delete_outline, size: 18, color: AppTheme.danger),
-                        onPressed: () {
-                          sec.deleteRegisteredUser(u.id);
-                          SelfHostedSyncService.instance.revokeUser(u.id);
-                        },
-                      ),
-                  ],
-                ),
-              );
-            }),
-        ],
-      ),
-    );
+      );
   }
 
   void _showResetPinDialog(BuildContext context, SecurityService sec, UserProfile user) {
@@ -442,7 +327,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
+        backgroundColor: ballotColorsOf(context).surface,
         title: Text('Reset PIN: ${user.name}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -463,16 +348,16 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
             ),
             if (errorMsg != null) ...[
               const SizedBox(height: 6),
-              Text(errorMsg!, style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
+              Text(errorMsg!, style: const TextStyle(color: Color(0xFFF85149), fontSize: 12)),
             ],
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+            child: const Text('Cancel', style: TextStyle(fontSize: 11)),
           ),
-          ElevatedButton(
+          BallotPrimaryButton(
             onPressed: () async {
               final err = await sec.resetUserPin(
                 userId: user.id,
@@ -491,62 +376,11 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
               if (ctx.mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('PIN updated for ${user.name}'), backgroundColor: AppTheme.primary),
+                  SnackBar(content: Text('PIN updated for ${user.name}'), backgroundColor: c.primary),
                 );
               }
             },
             child: const Text('RESET PIN'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showBroadcastDialog(BuildContext context) {
-    final titleCtrl = TextEditingController(text: 'URGENT HQ DIRECTIVE');
-    final msgCtrl = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        title: const Text('Broadcast Emergency Alert'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleCtrl,
-              decoration: const InputDecoration(labelText: 'Alert Title'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: msgCtrl,
-              maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Message to All Exit Nodes'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
-            onPressed: () async {
-              if (msgCtrl.text.trim().isEmpty) return;
-              await context.read<FleetManagementService>().sendBroadcastAlert(
-                title: titleCtrl.text.trim(),
-                message: msgCtrl.text.trim(),
-              );
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Emergency broadcast sent to all nodes.'), backgroundColor: AppTheme.danger),
-                );
-              }
-            },
-            child: const Text('SEND BROADCAST'),
           ),
         ],
       ),
@@ -558,13 +392,13 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
     final entityCtrl = TextEditingController();
     final pinCtrl = TextEditingController();
     final duressCtrl = TextEditingController();
-    UserAccountType roleType = UserAccountType.exitNode;
+    var roleType = UserAccountType.exitNode;
     String? errorMsg;
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
+        backgroundColor: ballotColorsOf(context).surface,
         title: const Text('Provision Exit Node / User PIN'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -572,7 +406,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
             Row(
               children: [
                 Expanded(
-                  child: ChoiceChip(
+                  child: FilterChip(
                     label: const Text('Exit Node', style: TextStyle(fontSize: 11)),
                     selected: roleType == UserAccountType.exitNode,
                     onSelected: (_) => setState(() => roleType = UserAccountType.exitNode),
@@ -580,7 +414,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: ChoiceChip(
+                  child: FilterChip(
                     label: const Text('Admin', style: TextStyle(fontSize: 11)),
                     selected: roleType == UserAccountType.admin,
                     onSelected: (_) => setState(() => roleType = UserAccountType.admin),
@@ -615,16 +449,16 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> with Sing
             ),
             if (errorMsg != null) ...[
               const SizedBox(height: 6),
-              Text(errorMsg!, style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
+              Text(errorMsg!, style: const TextStyle(color: Color(0xFFF85149), fontSize: 12)),
             ],
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+            child: const Text('Cancel', style: TextStyle(fontSize: 11)),
           ),
-          ElevatedButton(
+          BallotPrimaryButton(
             onPressed: () async {
               final err = await sec.createUserWithPin(
                 name: nameCtrl.text,

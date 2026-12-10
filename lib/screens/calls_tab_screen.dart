@@ -5,225 +5,293 @@ import '../services/security_service.dart';
 import '../models/chat_room.dart';
 import '../models/call_session.dart';
 import '../models/user_profile.dart';
-import '../theme/app_theme.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 import 'call_screen.dart';
 import 'group_call_screen.dart';
 
-class CallsTabScreen extends StatelessWidget {
+class CallsTabScreen extends StatefulWidget {
   const CallsTabScreen({super.key});
+
+  @override
+  State<CallsTabScreen> createState() => _CallsTabScreenState();
+}
+
+class _CallsTabScreenState extends State<CallsTabScreen> {
+  int _selectedTab = 0; // 0 = All, 1 = Conferences, 2 = Audit
 
   @override
   Widget build(BuildContext context) {
     final comms = context.watch<CommunicationService>();
     final sec = context.watch<SecurityService>();
     final registeredPeers = sec.registeredUsers.where((u) => u.id != sec.currentUser?.id).toList();
-    final team = registeredPeers;
     final groups = comms.rooms.where((r) => r.type == RoomType.group).toList();
+    final c = ballotColorsOf(context);
+    final t = ballotTextOf(context, c.onSurface);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('ENCRYPTED CALLS'),
+      backgroundColor: c.background,
+      appBar: BallotAppBar(
+        leading: Icon(BallotIcon.shieldLock, color: c.primary, size: 22),
+        title: 'Encrypted Calls',
+        subtitle: 'ZRTP · E2EE ACTIVE',
         actions: [
+          BallotIconButton(
+            icon: Icons.group_add,
+            iconColor: c.primary,
+            onPressed: () {},
+            size: 40,
+            iconSize: 22,
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Segmented Filter
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            margin: const EdgeInsets.all(BallotSpace.pageMargin),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+              color: c.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(BallotRadius.sm),
+              border: Border.all(color: c.outlineVariant, width: 1),
             ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
+            child: Row(
               children: [
-                Icon(Icons.shield_outlined, size: 13, color: AppTheme.primaryLight),
-                SizedBox(width: 4),
-                Text(
-                  'SRTP / DTLS',
-                  style: TextStyle(color: AppTheme.primaryLight, fontSize: 10, fontWeight: FontWeight.bold),
-                ),
+                _tabButton('All', 0, c, t),
+                _tabButton('Conferences', 1, c, t),
+                _tabButton('Audit Log', 2, c, t),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: BallotSpace.gutterLg),
+
+          // Panel content based on selected tab
+          Expanded(
+            child: IndexedStack(
+              index: _selectedTab,
+              children: [
+                _buildAllPanel(comms, sec, groups, registeredPeers, c, t),
+                _buildConferencesPanel(comms, groups, c, t),
+                _buildAuditPanel(comms, c, t),
               ],
             ),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      bottomNavigationBar: BallotBottomNav3(
+        currentIndex: 1,
+        onTap: (index) {},
+      ),
+    );
+  }
+
+  Widget _tabButton(String label, int tabIndex, Color c, BallotTextTheme t) {
+    final isSelected = _selectedTab == tabIndex;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedTab = tabIndex),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterSm),
+          decoration: BoxDecoration(
+            color: isSelected ? c.primary : null,
+            borderRadius: BorderRadius.circular(BallotRadius.sm),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: t.labelMd.copyWith(
+              color: isSelected ? c.onPrimary : c.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAllPanel(CommunicationService comms, SecurityService sec, List<ChatRoom> groups, List<UserProfile> peers, Color c, BallotTextTheme t) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(BallotSpace.pageMargin),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Group Conference Section
-          const Text(
-            'SECURE GROUP CONFERENCES',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
-          ),
-          const SizedBox(height: 8),
-          ...groups.map((group) {
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppTheme.accentCyan.withOpacity(0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.groups, color: AppTheme.accentCyan),
-                ),
-                title: Text(group.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: Text(
-                  '${group.participants.length} Encrypted Participants',
-                  style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.call, color: AppTheme.primaryLight, size: 20),
-                      tooltip: 'Group Voice Call',
-                      onPressed: () {
-                        comms.startGroupCall(room: group, type: CallType.voice);
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupCallScreen()));
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.videocam, color: AppTheme.accentCyan, size: 22),
-                      tooltip: 'Group Video Call',
-                      onPressed: () {
-                        comms.startGroupCall(room: group, type: CallType.video);
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupCallScreen()));
-                      },
-                    ),
-                  ],
-                ),
+          // Active Group Conferences
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Active Group Conferences',
+                style: t.titleMd.copyWith(fontFamily: 'Archivo', fontWeight: FontWeight.w600, color: c.onSurface),
               ),
-            );
-          }),
-
-          const SizedBox(height: 16),
-
-          // 1-on-1 Direct Observers / Legal Counsel Section
-          const Text(
-            'DIRECT OBSERVERS & LEGAL DESK',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+              BallotBadge(
+                leading: const Icon(Icons.verified_user, size: 16, color: Color(0xFFA2D1B5)),
+                label: '1 Live',
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          ...team.map((user) {
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppTheme.surfaceElevated,
-                  child: Text(
-                    user.avatarInitials,
-                    style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold),
+          const SizedBox(height: BallotSpace.gutterMd),
+          ...groups.map((group) => BallotCard(
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterLg, vertical: BallotSpace.gutterMd),
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: c.primary.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.groups, color: Color(0xFF58A6FF)),
+                  ),
+                  title: Text(group.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: Text(
+                    '${group.participants.length} Encrypted Participants',
+                    style: const TextStyle(color: Color(0xFF8B949E), fontSize: 12),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BallotIconButton(
+                        icon: Icons.call,
+                        iconColor: const Color(0xFF3FB950),
+                        onPressed: () {
+                          comms.startGroupCall(room: group, type: CallType.voice);
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupCallScreen()));
+                        },
+                        size: 40,
+                        iconSize: 20,
+                      ),
+                      const SizedBox(width: BallotSpace.gutterXs),
+                      BallotIconButton(
+                        icon: Icons.videocam,
+                        iconColor: const Color(0xFF58A6FF),
+                        onPressed: () {
+                          comms.startGroupCall(room: group, type: CallType.video);
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupCallScreen()));
+                        },
+                        size: 40,
+                        iconSize: 22,
+                      ),
+                    ],
                   ),
                 ),
-                title: Text(user.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: Text(
-                  '${user.role} • ${user.stationId}',
-                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.phone, color: AppTheme.primaryLight, size: 20),
-                      tooltip: 'Secure Voice Call',
-                      onPressed: () => _start1on1Call(context, user, CallType.voice),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.videocam, color: AppTheme.accentCyan, size: 22),
-                      tooltip: 'Secure Video Call',
-                      onPressed: () => _start1on1Call(context, user, CallType.video),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
+              ],
+            ),
+          )).toList(),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: BallotSpace.gutterLg),
 
-          // Real Call History
-          const Text(
-            'CALL SECURITY AUDIT LOG',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+          // Direct Observer & Legal Contacts
+          Text(
+            'Direct Observer & Legal Contacts',
+            style: t.titleMd.copyWith(fontFamily: 'Archivo', fontWeight: FontWeight.w600, color: c.onSurface),
           ),
-          const SizedBox(height: 8),
-          if (comms.callHistory.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'No encrypted calls recorded in this session.',
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
-              ),
-            )
-          else
-            ...comms.callHistory.map((call) => _recentCallLogItem(
-                  name: call.title,
-                  type: call.isGroup
-                      ? (call.type == CallType.video ? 'Group Video' : 'Group Voice')
-                      : (call.type == CallType.video ? 'Video Call' : 'Voice Call'),
-                  duration: '${call.durationSeconds}s',
-                  time: '${call.startTime.hour.toString().padLeft(2, '0')}:${call.startTime.minute.toString().padLeft(2, '0')}',
-                  isIncoming: false,
-                )),
+          const SizedBox(height: BallotSpace.gutterMd),
+          ...peers.map((peer) => BallotContactListItem(
+            avatar: CircleAvatar(
+              radius: 20,
+              backgroundColor: c.surfaceContainerLow,
+              child: Text(peer.avatarInitials, style: const TextStyle(fontSize: 13, color: Color(0xFF3FB950), fontWeight: FontWeight.bold)),
+            ),
+            name: peer.name,
+            subtitle: '${peer.entity} • ${peer.accountType.toString().split('.').last.toUpperCase()}',
+            onVoice: () {
+              comms.startOneOnOneCall(recipient: peer, type: CallType.voice);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const CallScreen()));
+            },
+            onVideo: () {
+              comms.startOneOnOneCall(recipient: peer, type: CallType.video);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const CallScreen()));
+            },
+          )).toList(),
         ],
       ),
     );
   }
 
-  void _start1on1Call(BuildContext context, UserProfile user, CallType type) {
-    final comms = context.read<CommunicationService>();
-    comms.startOneOnOneCall(recipient: user, type: type);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const CallScreen()));
-  }
-
-  Widget _recentCallLogItem({
-    required String name,
-    required String type,
-    required String duration,
-    required String time,
-    required bool isIncoming,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.surfaceBorder),
-      ),
-      child: Row(
+  Widget _buildConferencesPanel(CommunicationService comms, List<ChatRoom> groups, Color c, BallotTextTheme t) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(BallotSpace.pageMargin),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            isIncoming ? Icons.call_received : Icons.call_made,
-            size: 16,
-            color: isIncoming ? AppTheme.accentCyan : AppTheme.primaryLight,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.textPrimary)),
-                Text('$type • $duration', style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(time, style: const TextStyle(color: AppTheme.textMuted, fontSize: 10)),
-              const Row(
+          if (groups.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Text('No active conferences.', style: TextStyle(color: Color(0xFF8B949E), fontSize: 13)),
+              ),
+              )
+          else
+            ...groups.map((group) => BallotCard(
+              child: Column(
                 children: [
-                  Icon(Icons.lock, size: 9, color: AppTheme.primaryLight),
-                  SizedBox(width: 2),
-                  Text('E2EE Verified', style: TextStyle(color: AppTheme.primaryLight, fontSize: 9)),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterLg, vertical: BallotSpace.gutterMd),
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: c.primary.withOpacity(0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.hub, color: Color(0xFF58A6FF)),
+                    ),
+                    title: Text(group.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    subtitle: const Text(
+                      'Live rapid-response channel for polling-site access and ballot chain-of-custody incidents.',
+                      style: TextStyle(color: Color(0xFF8B949E), fontSize: 12),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('E2EE MESH', style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11, fontFamily: 'monospace')),
+                        const SizedBox(width: BallotSpace.gutterSm),
+                        BallotPrimaryButton(
+                          onPressed: () {
+                            comms.startGroupCall(room: group, type: CallType.voice);
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupCallScreen()));
+                          },
+                          child: const Text('Join Conference'),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ],
+            )).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAuditPanel(CommunicationService comms, Color c, BallotTextTheme t) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(BallotSpace.pageMargin),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Call Security Audit Log',
+            style: t.titleMd.copyWith(fontFamily: 'Archivo', fontWeight: FontWeight.w600, color: c.onSurface),
           ),
+          const SizedBox(height: BallotSpace.gutterMd),
+          ...comms.callHistory.map((call) => BallotAuditListItem(
+            title: call.title,
+            subtitle: '${call.isGroup ? (call.type == CallType.video ? 'Group Video' : 'Group Voice') : (call.type == CallType.video ? 'Video Call' : 'Voice Call')} · ${call.durationSeconds}s',
+            trailingIcon: Icons.verified_user,
+            trailingColor: c.primary,
+          )).toList(),
+          if (comms.callHistory.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Text('No call history recorded.', style: TextStyle(color: Color(0xFF8B949E), fontSize: 13)),
+              ),
+              ),
         ],
       ),
     );

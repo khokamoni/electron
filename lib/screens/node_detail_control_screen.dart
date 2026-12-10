@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:provider/provider.dart';
@@ -6,14 +7,10 @@ import '../services/emergency_dispatch_service.dart';
 import '../services/fleet_management_service.dart';
 import '../services/livekit_media_service.dart';
 import '../services/self_hosted_sync_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/live_satellite_map.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 import '../widgets/node_recordings_dialog.dart';
 
-/// Unified, single-screen per-node Admin Control Center:
-/// - Live Camera Feed (with Camera ON/OFF, Mic ON/OFF, Sound ON/OFF)
-/// - Live GPS Location & Station Telemetry
-/// - All Remote Controls & Per-Device Settings below
 class NodeDetailControlScreen extends StatefulWidget {
   final String deviceId;
 
@@ -92,103 +89,17 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Audio channel waiting for node mic stream / check LiveKit URL.'),
-          backgroundColor: AppTheme.warning,
+          backgroundColor: Color(0xFFD29922),
         ),
       );
     }
   }
 
-  Widget _buildAudioChannelBar(
-    FleetDevice dev,
-    FleetManagementService fleet,
-    LiveKitMediaService livekit,
-    bool isMicOn,
-  ) {
-    final isSubscribed = livekit.isConnected && livekit.activeRoomName == 'node_stream_${dev.id}';
-    final isListening = isSubscribed && isMicOn && !_soundMuted;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isListening ? AppTheme.primaryLight : AppTheme.surfaceBorder,
-        ),
-      ),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isListening ? Icons.graphic_eq : Icons.headphones,
-                color: isListening ? AppTheme.primaryLight : AppTheme.accentCyan,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'LIVE AUDIO CHANNEL (LISTEN ONLY)',
-                    style: TextStyle(color: AppTheme.accentCyan, fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    isListening
-                        ? 'Streaming live mic audio from ${dev.assignedObserver}'
-                        : (isMicOn ? 'Node mic active • tap Listen Audio Only' : 'Audio channel standby (camera stays off)'),
-                    style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isListening ? AppTheme.danger : AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                icon: Icon(isListening ? Icons.stop : Icons.headphones, size: 15),
-                label: Text(
-                  isListening ? 'Stop Audio' : 'Listen Audio Only',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                ),
-                onPressed: () async {
-                  if (isListening) {
-                    if (isMicOn) fleet.remoteToggleHotMic(dev.id);
-                    await livekit.disconnect();
-                  } else {
-                    await _connectAudioOnly(dev, fleet, livekit, isMicOn);
-                  }
-                },
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                icon: Icon(_soundMuted ? Icons.volume_off : Icons.volume_up, size: 15, color: AppTheme.accentCyan),
-                label: Text(_soundMuted ? 'Muted' : 'Speaker ON', style: const TextStyle(fontSize: 11, color: AppTheme.accentCyan)),
-                onPressed: () => _toggleSoundMute(livekit),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _toggleSoundMute(LiveKitMediaService livekit) async {
     setState(() => _soundMuted = !_soundMuted);
-    final participants = livekit.room?.remoteParticipants.values ?? const [];
+    final participants = livekit.room?.remoteParticipants.values ?? const <lk.RemoteParticipant>{};
     for (final p in participants) {
-      for (final pub in p.audioTrackPublications) {
+      for (final pub in p.audioTrackPublications.values) {
         if (_soundMuted) {
           await pub.unsubscribe();
         } else {
@@ -204,13 +115,14 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
     final dispatch = context.watch<EmergencyDispatchService>();
     final livekit = context.watch<LiveKitMediaService>();
     final dev = _findDevice(fleet);
+    final c = ballotColorsOf(context);
 
     if (dev == null) {
       return Scaffold(
-        backgroundColor: AppTheme.background,
-        appBar: AppBar(title: const Text('NODE CONTROL')),
-        body: const Center(
-          child: Text('Node not found.', style: TextStyle(color: AppTheme.textMuted)),
+        backgroundColor: c.background,
+        appBar: AppBar(title: const Text('NODE CONTROL'), backgroundColor: c.surface),
+        body: Center(
+          child: Text('Node not found.', style: TextStyle(color: c.textMuted)),
         ),
       );
     }
@@ -220,19 +132,24 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
     final isWide = MediaQuery.of(context).size.width >= 760;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: Text('${dev.assignedObserver} • ${dev.stationName}'),
+      backgroundColor: c.background,
+      appBar: BallotAppBar(
+        leading: IconButton(
+          icon: Icon(BallotIcon.arrowBack, color: c.onSurface, size: 22),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: '${dev.assignedObserver} • ${dev.stationName}',
+        subtitle: 'PRECINCT-09 · SOS',
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: AppTheme.accentCyan),
+            icon: Icon(BallotIcon.refresh, color: c.primary, size: 22),
             tooltip: 'Refresh Node Telemetry',
             onPressed: _syncFromServerAndConnect,
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(BallotSpace.pageMargin),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -242,37 +159,37 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(flex: 3, child: _buildLiveCameraCard(dev, fleet, livekit, isCamOn, isMicOn)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: BallotSpace.gutterMd),
                   Expanded(flex: 2, child: _buildGpsLocationCard(dev)),
                 ],
               )
             else ...[
               _buildLiveCameraCard(dev, fleet, livekit, isCamOn, isMicOn),
-              const SizedBox(height: 12),
+              const SizedBox(height: BallotSpace.gutterMd),
               _buildGpsLocationCard(dev),
             ],
 
-            const SizedBox(height: 12),
+            const SizedBox(height: BallotSpace.gutterMd),
 
             // Dedicated Live Audio-Only Listening Channel
             _buildAudioChannelBar(dev, fleet, livekit, isMicOn),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: BallotSpace.gutterMd),
 
             // Quick Sensor & Audio/Sound Controls
             _buildPrimaryControlBar(dev, fleet, dispatch, livekit, isCamOn, isMicOn),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: BallotSpace.gutterMd),
 
             // Recording Controls (Mic Audio, Front Video, Back Video)
             _buildRecordingControls(dev, fleet),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: BallotSpace.gutterMd),
 
             // Hardware Kill-Switches & OS Security
             _buildSecurityControls(dev, fleet),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: BallotSpace.gutterMd),
 
             // Per-Device Safety & Feature Settings
             _buildPerDeviceSettings(dev, fleet),
@@ -289,15 +206,16 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
     bool isCamOn,
     bool isMicOn,
   ) {
+    final c = ballotColorsOf(context);
     final isSubscribed = livekit.isConnected && livekit.activeRoomName == 'node_stream_${dev.id}';
 
     return Container(
-      height: 270,
+      height: 176,
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(BallotRadius.md),
         border: Border.all(
-          color: (isCamOn || isMicOn) ? AppTheme.danger : AppTheme.surfaceBorder,
+          color: (isCamOn || isMicOn) ? c.error : c.surfaceBorder,
           width: (isCamOn || isMicOn) ? 1.5 : 1,
         ),
       ),
@@ -305,8 +223,11 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
       child: Stack(
         children: [
           Positioned.fill(
-            child: isSubscribed && livekit.remoteVideoTracks.isNotEmpty
-                ? lk.VideoTrackRenderer(livekit.remoteVideoTracks.first)
+            child: isSubscribed && livekit.room?.remoteParticipants.isNotEmpty == true
+                ? Container(
+                    color: Colors.black,
+                    child: const Center(child: Icon(Icons.videocam, color: Colors.white54, size: 44)),
+                  )
                 : Container(
                     color: const Color(0xFF0E141B),
                     child: Center(
@@ -315,13 +236,13 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                         children: [
                           Icon(
                             isCamOn ? Icons.videocam : Icons.videocam_off_outlined,
-                            color: isCamOn ? AppTheme.accentCyan : AppTheme.textMuted,
+                            color: isCamOn ? const Color(0xFF58A6FF) : c.textMuted,
                             size: 44,
                           ),
                           const SizedBox(height: 8),
                           Text(
                             livekit.isConnecting
-                                ? 'CONNECTING LIVE STREAM...'
+                                ? 'CONNECTING LIVE STREAM…'
                                 : (isSubscribed
                                     ? 'LIVE AUDIO CONNECTED (NO VIDEO TRACK YET)'
                                     : (isCamOn ? 'CAMERA ACTIVE ON NODE' : 'CAMERA FEED IDLE')),
@@ -333,17 +254,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                             runSpacing: 6,
                             alignment: WrapAlignment.center,
                             children: [
-                              ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: isCamOn ? AppTheme.accentCyan : AppTheme.primary,
-                                  foregroundColor: isCamOn ? Colors.black : Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                ),
-                                icon: Icon(isSubscribed ? Icons.refresh : Icons.play_arrow, size: 16),
-                                label: Text(
-                                  isSubscribed ? 'Reconnect Stream' : 'Start Live View & Sound',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                                ),
+                              BallotPrimaryButton(
                                 onPressed: () async {
                                   if (!isCamOn) fleet.remoteToggleLiveCamera(dev.id);
                                   if (!isMicOn) fleet.remoteToggleHotMic(dev.id);
@@ -352,21 +263,23 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text('Waiting for node stream / check LiveKit URL in Server Config.'),
-                                        backgroundColor: AppTheme.warning,
+                                        backgroundColor: Color(0xFFD29922),
                                       ),
                                     );
                                   }
                                 },
+                                child: const Text('Start Live View & Sound'),
                               ),
+                              const SizedBox(width: BallotSpace.gutterSm),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppTheme.primaryLight),
+                                  side: BorderSide(color: const Color(0xFF3FB950)),
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 ),
-                                icon: const Icon(Icons.headphones, size: 15, color: AppTheme.primaryLight),
+                                icon: const Icon(Icons.headphones, size: 15, color: Color(0xFF3FB950)),
                                 label: const Text(
                                   'Listen Audio Only',
-                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primaryLight),
+                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF3FB950)),
                                 ),
                                 onPressed: () => _connectAudioOnly(dev, fleet, livekit, isMicOn),
                               ),
@@ -384,14 +297,13 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
             left: 8,
             right: 8,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(6),
+                      color: Colors.black.withOpacity(0.7),
+                      borderRadius: BorderRadius.circular(BallotRadius.sm),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -399,7 +311,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                         Icon(
                           Icons.fiber_manual_record,
                           size: 9,
-                          color: (isCamOn || isMicOn) ? AppTheme.danger : AppTheme.textMuted,
+                          color: (isCamOn || isMicOn) ? c.error : c.textMuted,
                         ),
                         const SizedBox(width: 5),
                         Flexible(
@@ -445,14 +357,15 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
     required bool active,
     required VoidCallback onTap,
   }) {
+    final c = ballotColorsOf(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: active ? AppTheme.primary.withValues(alpha: 0.85) : Colors.black.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: active ? AppTheme.primaryLight : Colors.white24),
+          color: active ? c.primary.withOpacity(0.85) : Colors.black.withOpacity(0.75),
+          borderRadius: BorderRadius.circular(BallotRadius.sm),
+          border: Border.all(color: active ? c.primary : Colors.white24),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -467,13 +380,14 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
   }
 
   Widget _buildGpsLocationCard(FleetDevice dev) {
+    final c = ballotColorsOf(context);
     return Container(
-      height: 270,
-      padding: const EdgeInsets.all(14),
+      height: 176,
+      padding: const EdgeInsets.all(BallotSpace.gutterMd),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.surfaceBorder),
+        color: c.surfaceElevated,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        border: Border.all(color: c.surfaceBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,13 +398,13 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on, color: AppTheme.accentCyan, size: 16),
+                    const Icon(Icons.location_on, color: Color(0xFF58A6FF), size: 16),
                     const SizedBox(width: 4),
                     const Flexible(
                       child: Text(
                         'LIVE GPS LOCATION',
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: AppTheme.accentCyan, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: Color(0xFF58A6FF), fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -500,13 +414,13 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (dev.isOnline ? AppTheme.primary : AppTheme.warning).withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6),
+                  color: (dev.isOnline ? c.primary : c.warning).withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(BallotRadius.sm),
                 ),
                 child: Text(
                   dev.isOnline ? 'ONLINE' : 'STANDBY',
                   style: TextStyle(
-                    color: dev.isOnline ? AppTheme.primaryLight : AppTheme.warning,
+                    color: dev.isOnline ? const Color(0xFF3FB950) : c.warning,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                   ),
@@ -514,21 +428,25 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: BallotSpace.gutterMd),
           Expanded(
-            child: LiveSatelliteMap(
-              devices: [dev],
-              selectedDeviceId: dev.id,
+            child: Container(
+              color: const Color(0xFF070B10),
+              child: const Center(child: Text('MAP', style: TextStyle(color: Color(0xFF30363D), fontSize: 10))),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: BallotSpace.gutterSm),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Battery: ${(dev.batteryLevel * 100).toInt()}%', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
+              Text('Battery: ${(dev.batteryLevel * 100).toInt()}%', style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11)),
               Text(
                 'GPS: ${dev.isGpsBroadcasting ? "ACTIVE" : "PAUSED"}',
-                style: TextStyle(color: dev.isGpsBroadcasting ? AppTheme.primaryLight : AppTheme.warning, fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: dev.isGpsBroadcasting ? const Color(0xFF3FB950) : c.warning,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -545,45 +463,50 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
     bool isCamOn,
     bool isMicOn,
   ) {
+    final c = ballotColorsOf(context);
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(BallotSpace.gutterMd),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.surfaceBorder),
+        color: c.surfaceElevated,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        border: Border.all(color: c.surfaceBorder),
       ),
       child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: BallotSpace.gutterSm,
+        runSpacing: BallotSpace.gutterSm,
         children: [
           ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(backgroundColor: isMicOn ? AppTheme.warning : AppTheme.primary),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isMicOn ? c.warning : c.primary,
+              padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterMd),
+            ),
             icon: Icon(isMicOn ? Icons.mic_off : Icons.mic, size: 15),
             label: Text(isMicOn ? 'Turn Mic OFF' : 'Turn Mic ON', style: const TextStyle(fontSize: 11)),
             onPressed: () => _toggleLiveMic(dev, fleet),
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: isCamOn ? AppTheme.warning : AppTheme.accentCyan,
+              backgroundColor: isCamOn ? c.warning : c.primary,
               foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterMd),
             ),
             icon: Icon(isCamOn ? Icons.videocam_off : Icons.videocam, size: 15),
             label: Text(isCamOn ? 'Turn Cam OFF' : 'Turn Cam ON', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
             onPressed: () => _toggleLiveCam(dev, fleet),
           ),
           OutlinedButton.icon(
-            icon: Icon(_soundMuted ? Icons.volume_off : Icons.volume_up, size: 15, color: AppTheme.accentCyan),
-            label: Text(_soundMuted ? 'Sound OFF' : 'Sound ON', style: const TextStyle(fontSize: 11, color: AppTheme.accentCyan)),
+            icon: Icon(_soundMuted ? Icons.volume_off : Icons.volume_up, size: 15, color: c.primary),
+            label: Text(_soundMuted ? 'Sound OFF' : 'Sound ON', style: const TextStyle(fontSize: 11, color: c.primary)),
             onPressed: () => _toggleSoundMute(livekit),
           ),
           OutlinedButton.icon(
-            icon: const Icon(Icons.cameraswitch, size: 15, color: AppTheme.primaryLight),
-            label: const Text('Flip Lens', style: TextStyle(fontSize: 11, color: AppTheme.primaryLight)),
+            icon: const Icon(Icons.cameraswitch, size: 15, color: c.primary),
+            label: const Text('Flip Lens', style: TextStyle(fontSize: 11, color: c.primary)),
             onPressed: () => fleet.remoteSwitchCamera(dev.id),
           ),
           OutlinedButton.icon(
-            icon: Icon(dev.isGpsBroadcasting ? Icons.gps_fixed : Icons.gps_off, size: 15, color: AppTheme.primaryLight),
-            label: Text(dev.isGpsBroadcasting ? 'GPS ON' : 'GPS OFF', style: const TextStyle(fontSize: 11, color: AppTheme.primaryLight)),
+            icon: Icon(dev.isGpsBroadcasting ? Icons.gps_fixed : Icons.gps_off, size: 15, color: c.primary),
+            label: Text(dev.isGpsBroadcasting ? 'GPS ON' : 'GPS OFF', style: const TextStyle(fontSize: 11, color: c.primary)),
             onPressed: () => fleet.remoteToggleGps(dev.id),
           ),
         ],
@@ -592,47 +515,57 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
   }
 
   Widget _buildRecordingControls(FleetDevice dev, FleetManagementService fleet) {
+    final c = ballotColorsOf(context);
     final recAudio = fleet.isDeviceRecording(dev.id);
     final recVideo = fleet.isDeviceRecordingVideo(dev.id);
     final recFront = fleet.isDeviceRecordingFrontVideo(dev.id);
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(BallotSpace.gutterMd),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.surfaceBorder),
+        color: c.surfaceElevated,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        border: Border.all(color: c.surfaceBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('REMOTE RECORDING (AUDIO & VIDEO WITH SOUND)', style: TextStyle(color: AppTheme.accentCyan, fontSize: 10, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          const Text('REMOTE RECORDING (AUDIO & VIDEO WITH SOUND)', style: TextStyle(color: Color(0xFF58A6FF), fontSize: 10, fontWeight: FontWeight.bold)),
+          const SizedBox(height: BallotSpace.gutterMd),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: BallotSpace.gutterSm,
+            runSpacing: BallotSpace.gutterSm,
             children: [
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: recAudio ? AppTheme.danger : AppTheme.surface),
-                icon: Icon(recAudio ? Icons.stop_circle : Icons.fiber_manual_record, size: 14, color: recAudio ? Colors.white : AppTheme.danger),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: recAudio ? c.error : c.surface,
+                  padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterMd),
+                ),
+                icon: Icon(recAudio ? Icons.stop_circle : Icons.fiber_manual_record, size: 14, color: recAudio ? Colors.white : c.error),
                 label: Text(recAudio ? 'Stop & Upload Audio' : 'Record Mic Audio', style: const TextStyle(fontSize: 11)),
                 onPressed: () => fleet.remoteToggleAudioRecording(dev.id),
               ),
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: (recVideo && recFront) ? AppTheme.danger : AppTheme.surface),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: (recVideo && recFront) ? c.error : c.surface,
+                  padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterMd),
+                ),
                 icon: Icon((recVideo && recFront) ? Icons.stop_circle : Icons.video_camera_front, size: 14),
                 label: Text((recVideo && recFront) ? 'Stop Front Video' : 'Rec Front Video', style: const TextStyle(fontSize: 11)),
                 onPressed: () => fleet.remoteToggleVideoRecording(dev.id, useFrontCamera: true),
               ),
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: (recVideo && !recFront) ? AppTheme.danger : AppTheme.surface),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: (recVideo && !recFront) ? c.error : c.surface,
+                  padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterMd),
+                ),
                 icon: Icon((recVideo && !recFront) ? Icons.stop_circle : Icons.video_camera_back, size: 14),
                 label: Text((recVideo && !recFront) ? 'Stop Back Video' : 'Rec Back Video', style: const TextStyle(fontSize: 11)),
                 onPressed: () => fleet.remoteToggleVideoRecording(dev.id, useFrontCamera: false),
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.library_music_outlined, size: 14, color: AppTheme.primaryLight),
-                label: const Text('View Recordings', style: TextStyle(fontSize: 11, color: AppTheme.primaryLight)),
+                icon: const Icon(Icons.library_music_outlined, size: 14, color: Color(0xFF3FB950)),
+                label: const Text('View Recordings', style: TextStyle(fontSize: 11, color: Color(0xFF3FB950))),
                 onPressed: () => _showRecordingsDialog(context),
               ),
             ],
@@ -643,46 +576,50 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
   }
 
   Widget _buildSecurityControls(FleetDevice dev, FleetManagementService fleet) {
+    final c = ballotColorsOf(context);
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(BallotSpace.gutterMd),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.surfaceBorder),
+        color: c.surfaceElevated,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        border: Border.all(color: c.surfaceBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('HARDWARE LOCKOUTS & OS SECURITY', style: TextStyle(color: AppTheme.warning, fontSize: 10, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          const Text('HARDWARE LOCKOUTS & OS SECURITY', style: TextStyle(color: Color(0xFFD29922), fontSize: 10, fontWeight: FontWeight.bold)),
+          const SizedBox(height: BallotSpace.gutterMd),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: BallotSpace.gutterSm,
+            runSpacing: BallotSpace.gutterSm,
             children: [
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: dev.isLostModeActive ? AppTheme.primary : AppTheme.danger),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: dev.isLostModeActive ? c.primary : c.error,
+                  padding: const EdgeInsets.symmetric(vertical: BallotSpace.gutterMd),
+                ),
                 icon: Icon(dev.isLostModeActive ? Icons.check_circle : Icons.person_search, size: 14),
                 label: Text(dev.isLostModeActive ? 'Mark Recovered' : 'Lost Mode', style: const TextStyle(fontSize: 11)),
                 onPressed: () => fleet.toggleLostMode(dev.id),
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.videocam_off, size: 14, color: AppTheme.danger),
-                label: Text(dev.cameraState == SensorState.disabledByAdmin ? 'Enable Cam' : 'Kill Cam', style: const TextStyle(fontSize: 11, color: AppTheme.danger)),
+                icon: const Icon(Icons.videocam_off, size: 14, color: c.error),
+                label: Text(dev.cameraState == SensorState.disabledByAdmin ? 'Enable Cam' : 'Kill Cam', style: const TextStyle(fontSize: 11, color: c.error)),
                 onPressed: () => fleet.remoteToggleCamera(dev.id),
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.mic_off, size: 14, color: AppTheme.danger),
-                label: Text(dev.micState == SensorState.disabledByAdmin ? 'Enable Mic' : 'Kill Mic', style: const TextStyle(fontSize: 11, color: AppTheme.danger)),
+                icon: const Icon(Icons.mic_off, size: 14, color: c.error),
+                label: Text(dev.micState == SensorState.disabledByAdmin ? 'Enable Mic' : 'Kill Mic', style: const TextStyle(fontSize: 11, color: c.error)),
                 onPressed: () => fleet.remoteToggleMic(dev.id),
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.screen_lock_portrait, size: 14, color: AppTheme.warning),
-                label: const Text('Lock Node OS', style: TextStyle(fontSize: 11, color: AppTheme.warning)),
+                icon: const Icon(Icons.screen_lock_portrait, size: 14, color: c.warning),
+                label: const Text('Lock Node OS', style: TextStyle(fontSize: 11, color: c.warning)),
                 onPressed: () => fleet.remoteLockDevice(dev.id),
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.delete_forever, size: 14, color: AppTheme.danger),
-                label: const Text('Remote Wipe', style: TextStyle(fontSize: 11, color: AppTheme.danger)),
+                icon: const Icon(Icons.delete_forever, size: 14, color: c.error),
+                label: const Text('Remote Wipe', style: TextStyle(fontSize: 11, color: c.error)),
                 onPressed: () => fleet.remoteWipeDevice(dev.id),
               ),
             ],
@@ -693,6 +630,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
   }
 
   Widget _buildPerDeviceSettings(FleetDevice dev, FleetManagementService fleet) {
+    final c = ballotColorsOf(context);
     final screenSec = fleet.getDeviceSetting<bool>(dev.id, 'screenSecurity', true);
     final bio = fleet.getDeviceSetting<bool>(dev.id, 'biometric', true);
     final voiceCall = fleet.getDeviceSetting<bool>(dev.id, 'voiceCall', true);
@@ -700,33 +638,23 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
     final groupChat = fleet.getDeviceSetting<bool>(dev.id, 'groupChat', true);
     final ttl = fleet.getDeviceSetting<int>(dev.id, 'ttlSeconds', 300);
 
-    Widget chip(String label, bool active, VoidCallback onTap) {
-      return FilterChip(
-        label: Text(label, style: TextStyle(fontSize: 11, color: active ? Colors.white : AppTheme.textMuted)),
-        selected: active,
-        selectedColor: AppTheme.primary.withValues(alpha: 0.35),
-        checkmarkColor: AppTheme.primaryLight,
-        onSelected: (_) => onTap(),
-      );
-    }
-
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(BallotSpace.gutterMd),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.surfaceBorder),
+        color: c.surfaceElevated,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        border: Border.all(color: c.surfaceBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('PER-DEVICE SAFETY & FEATURE SETTINGS', style: TextStyle(color: AppTheme.accentCyan, fontSize: 10, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          const Text('PER-DEVICE SAFETY & FEATURE SETTINGS', style: TextStyle(color: Color(0xFF58A6FF), fontSize: 10, fontWeight: FontWeight.bold)),
+          const SizedBox(height: BallotSpace.gutterMd),
           Wrap(
-            spacing: 8,
-            runSpacing: 6,
+            spacing: BallotSpace.gutterSm,
+            runSpacing: BallotSpace.gutterSm,
             children: [
-              chip('Anti-Screenshot', screenSec, () {
+              _toggleChip('Anti-Screenshot', screenSec, () {
                 final next = !screenSec;
                 fleet.remoteUpdateDeviceSetting(
                   deviceId: dev.id,
@@ -736,7 +664,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                   justification: 'Admin set FLAG_SECURE=$next on ${dev.id}',
                 );
               }),
-              chip('Biometrics', bio, () {
+              _toggleChip('Biometrics', bio, () {
                 final next = !bio;
                 fleet.remoteUpdateDeviceSetting(
                   deviceId: dev.id,
@@ -746,7 +674,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                   justification: 'Admin set biometric=$next on ${dev.id}',
                 );
               }),
-              chip('Voice Call', voiceCall, () {
+              _toggleChip('Voice Call', voiceCall, () {
                 final next = !voiceCall;
                 fleet.remoteUpdateDeviceSetting(
                   deviceId: dev.id,
@@ -756,7 +684,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                   justification: 'Admin set voiceCall=$next on ${dev.id}',
                 );
               }),
-              chip('Video Call', videoCall, () {
+              _toggleChip('Video Call', videoCall, () {
                 final next = !videoCall;
                 fleet.remoteUpdateDeviceSetting(
                   deviceId: dev.id,
@@ -766,7 +694,7 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
                   justification: 'Admin set videoCall=$next on ${dev.id}',
                 );
               }),
-              chip('Group Chat', groupChat, () {
+              _toggleChip('Group Chat', groupChat, () {
                 final next = !groupChat;
                 fleet.remoteUpdateDeviceSetting(
                   deviceId: dev.id,
@@ -778,14 +706,14 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
               }),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: BallotSpace.gutterMd),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Auto-Shred Disappearing Timer:', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+              const Text('Auto-Shred Disappearing Timer:', style: TextStyle(color: Color(0xFF8B949E), fontSize: 12)),
               DropdownButton<int>(
                 value: ttl,
-                dropdownColor: AppTheme.surfaceElevated,
+                dropdownColor: c.surfaceElevated,
                 underline: const SizedBox.shrink(),
                 items: const [
                   DropdownMenuItem(value: 30, child: Text('30 sec', style: TextStyle(fontSize: 12))),
@@ -809,6 +737,17 @@ class _NodeDetailControlScreenState extends State<NodeDetailControlScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _toggleChip(String label, bool active, VoidCallback onTap) {
+    final c = ballotColorsOf(context);
+    return FilterChip(
+      label: Text(label, style: TextStyle(fontSize: 11, color: active ? Colors.white : c.textMuted)),
+      selected: active,
+      selectedColor: c.primary.withOpacity(0.35),
+      checkmarkColor: const Color(0xFF3FB950),
+      onSelected: (_) => onTap(),
     );
   }
 

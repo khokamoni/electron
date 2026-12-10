@@ -15,7 +15,7 @@ import 'services/self_hosted_sync_service.dart';
 import 'services/remote_command_handler.dart';
 import 'services/livekit_media_service.dart';
 import 'services/connection_service.dart';
-import 'theme/app_theme.dart';
+import 'theme/ballot_theme.dart';
 import 'screens/lock_screen.dart';
 import 'screens/decoy_calculator_screen.dart';
 import 'screens/home_navigation_screen.dart';
@@ -340,7 +340,7 @@ class _ElectGuardAppState extends State<ElectGuardApp> {
       child: MaterialApp(
         title: 'ElectGuard: Secure Election Comms',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: ballotLightTheme(),
         home: const AppRootGatekeeper(),
       ),
     );

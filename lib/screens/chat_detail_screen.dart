@@ -7,9 +7,8 @@ import '../services/enterprise_policy_service.dart';
 import '../models/chat_room.dart';
 import '../models/chat_message.dart';
 import '../models/call_session.dart';
-import '../theme/app_theme.dart';
-import '../widgets/audio_wave_bubble.dart';
-import '../widgets/voice_record_overlay.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 import 'call_screen.dart';
 import 'group_call_screen.dart';
 import 'secure_camera_screen.dart';
@@ -47,7 +46,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Message not delivered — backend sync failed. Check server connection.'),
-          backgroundColor: Colors.orange,
+          backgroundColor: Color(0xFFF85149),
           duration: Duration(seconds: 4),
         ),
       );
@@ -70,7 +69,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Voice calls disabled by Organization Device Policy.'),
-          backgroundColor: AppTheme.danger,
+          backgroundColor: Color(0xFFF85149),
         ),
       );
       return;
@@ -79,7 +78,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Video calls disabled by Organization Device Policy.'),
-          backgroundColor: AppTheme.danger,
+          backgroundColor: Color(0xFFF85149),
         ),
       );
       return;
@@ -112,10 +111,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
+        backgroundColor: ballotColorsOf(context).surface,
         title: const Row(
           children: [
-            Icon(Icons.timer_outlined, color: AppTheme.accentCyan),
+            Icon(Icons.timer_outlined, color: Color(0xFF58A6FF)),
             SizedBox(width: 8),
             Text('Disappearing Timer'),
           ],
@@ -125,7 +124,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           children: [
             const Text(
               'For strict confidentiality, messages will automatically shred from this device and recipient devices after the selected duration.',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+              style: TextStyle(color: Color(0xFF8B949E), fontSize: 13),
             ),
             const SizedBox(height: 16),
             _timerOption(ctx, room, 'Off (Persist until wipe)', 0),
@@ -143,8 +142,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     final isSelected = room.disappearingMessagesTtl == seconds;
     return ListTile(
       dense: true,
-      title: Text(label, style: TextStyle(color: isSelected ? AppTheme.accentCyan : AppTheme.textPrimary, fontSize: 13)),
-      trailing: isSelected ? const Icon(Icons.check, color: AppTheme.accentCyan, size: 18) : null,
+      title: Text(label, style: TextStyle(color: isSelected ? const Color(0xFF58A6FF) : const Color(0xFFF0F6FC), fontSize: 13)),
+      trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF58A6FF), size: 18) : null,
       onTap: () {
         context.read<CommunicationService>().updateRoomDisappearingTimer(room.id, seconds);
         Navigator.pop(ctx);
@@ -155,7 +154,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   void _showAttachmentMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceElevated,
+      backgroundColor: ballotColorsOf(context).surfaceElevated,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -171,12 +170,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: AppTheme.surfaceBorder, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: ballotColorsOf(context).surfaceBorder, borderRadius: BorderRadius.circular(2)),
               ),
               const SizedBox(height: 16),
               const Text(
                 'SECURE FIELD TRANSMISSION',
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1),
+                style: TextStyle(color: Color(0xFF8B949E), fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1),
               ),
               const SizedBox(height: 16),
               Row(
@@ -185,7 +184,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   _attachmentIcon(
                     icon: Icons.camera_alt,
                     label: 'Evidence Photo',
-                    color: AppTheme.accentCyan,
+                    color: const Color(0xFF58A6FF),
                     onTap: () {
                       Navigator.pop(ctx);
                       Navigator.push(
@@ -197,7 +196,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   _attachmentIcon(
                     icon: Icons.location_on,
                     label: 'Location Pin',
-                    color: AppTheme.primary,
+                    color: const Color(0xFF2EA043),
                     onTap: () {
                       Navigator.pop(ctx);
                       context.read<CommunicationService>().shareLocationBeacon(
@@ -211,7 +210,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   _attachmentIcon(
                     icon: Icons.report_problem,
                     label: 'File Incident',
-                    color: AppTheme.danger,
+                    color: const Color(0xFFF85149),
                     onTap: () {
                       Navigator.pop(ctx);
                       showDialog(
@@ -252,7 +251,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             child: Icon(icon, color: color, size: 26),
           ),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w500)),
+          Text(label, style: const TextStyle(color: Color(0xFFF0F6FC), fontSize: 12, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -272,67 +271,34 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     }
 
     final isGroup = room.type == RoomType.group;
+    final c = ballotColorsOf(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: AppTheme.surfaceElevated,
-              child: Text(
-                isGroup ? 'GRP' : (room.participants.isNotEmpty ? room.participants.first.avatarInitials : 'EC'),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.primaryLight),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    room.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  Row(
-                    children: [
-                      const Icon(Icons.lock, size: 11, color: AppTheme.primaryLight),
-                      const SizedBox(width: 3),
-                      Text(
-                        isGroup ? '${room.participants.length} verified members' : 'E2EE End-to-End',
-                        style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+      backgroundColor: c.background,
+      appBar: BallotAppBar(
+        leading: IconButton(
+          icon: Icon(BallotIcon.arrowBack, color: c.onSurface, size: 22),
+          onPressed: () => Navigator.pop(context),
         ),
+        title: room.name,
+        subtitle: isGroup ? '${room.participants.length} verified members' : 'E2EE · 24H TIMER',
         actions: [
-          // Disappearing messages timer toggle
           IconButton(
             icon: Icon(
               Icons.timer_outlined,
               size: 20,
-              color: room.disappearingMessagesTtl > 0 ? AppTheme.accentCyan : AppTheme.textMuted,
+              color: room.disappearingMessagesTtl > 0 ? c.primary : c.textMuted,
             ),
-            tooltip: 'Disappearing Messages (${room.disappearingMessagesTtl > 0 ? '${room.disappearingMessagesTtl}s' : 'Off'})',
+            tooltip: 'Disappearing Messages',
             onPressed: () => _showDisappearingDialog(room),
           ),
-          // Voice Call Launcher
           IconButton(
-            icon: const Icon(Icons.call_outlined, size: 20, color: AppTheme.primaryLight),
+            icon: const Icon(Icons.call_outlined, size: 20, color: Color(0xFF3FB950)),
             tooltip: isGroup ? 'Start Group Voice Call' : 'Start Voice Call',
             onPressed: () => _initiateCall(CallType.voice),
           ),
-          // Video Call Launcher
           IconButton(
-            icon: const Icon(Icons.videocam_outlined, size: 22, color: AppTheme.accentCyan),
+            icon: const Icon(Icons.videocam_outlined, size: 22, color: Color(0xFF58A6FF)),
             tooltip: isGroup ? 'Start Group Video Conference' : 'Start Video Call',
             onPressed: () => _initiateCall(CallType.video),
           ),
@@ -346,38 +312,38 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                color: AppTheme.accentCyan.withOpacity(0.1),
+                color: const Color(0xFF58A6FF).withOpacity(0.1),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.auto_delete_outlined, color: AppTheme.accentCyan, size: 14),
+                    const Icon(Icons.auto_delete_outlined, color: Color(0xFF58A6FF), size: 14),
                     const SizedBox(width: 6),
                     Text(
                       'Disappearing messages active: ${_formatTtl(room.disappearingMessagesTtl)} auto-shred',
-                      style: const TextStyle(color: AppTheme.accentCyan, fontSize: 11, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: Color(0xFF58A6FF), fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
               ),
 
-            // Pinned Notice (e.g. Legal warning or station notice)
+            // Pinned Notice
             if (room.pinnedNotice != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: c.surfaceElevated,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.warning.withOpacity(0.4)),
+                  border: Border.all(color: const Color(0xFFD29922).withOpacity(0.4)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.push_pin, color: AppTheme.warning, size: 16),
+                    const Icon(Icons.push_pin, color: Color(0xFFD29922), size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         room.pinnedNotice!,
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11),
+                        style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11),
                       ),
                     ),
                   ],
@@ -400,34 +366,26 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             // Bottom Input or Voice Record Overlay
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: const BoxDecoration(
-                color: AppTheme.surface,
-                border: Border(top: BorderSide(color: AppTheme.surfaceBorder)),
+              decoration: BoxDecoration(
+                color: c.surface,
+                border: Border(top: BorderSide(color: c.surfaceBorder)),
               ),
               child: hardware.isRecordingAudio
-                  ? VoiceRecordOverlay(
-                      durationSeconds: hardware.audioRecordDuration,
-                      liveWaveform: hardware.liveWaveform,
-                      onCancel: () => hardware.cancelVoiceRecording(),
-                      onSend: () {
-                        final wave = hardware.stopVoiceRecording();
-                        comms.sendVoiceMessage(
-                          roomId: widget.roomId,
-                          durationSeconds: hardware.audioRecordDuration > 0 ? hardware.audioRecordDuration : 4,
-                          waveform: wave,
-                        );
-                      },
-                    )
+                  ? _voiceRecordOverlay(hardware, comms)
                   : Row(
                       children: [
                         // Attachment Menu
-                        IconButton(
-                          icon: const Icon(Icons.add_circle_outline, color: AppTheme.accentCyan),
+                        BallotIconButton(
+                          icon: Icons.add_circle_outline,
+                          iconColor: c.primary,
                           onPressed: _showAttachmentMenu,
+                          size: 40,
+                          iconSize: 22,
                         ),
                         // Camera Quick Snap
-                        IconButton(
-                          icon: const Icon(Icons.camera_alt_outlined, color: AppTheme.textSecondary),
+                        BallotIconButton(
+                          icon: Icons.camera_alt_outlined,
+                          iconColor: c.textSecondary,
                           tooltip: 'Secure Evidence Camera',
                           onPressed: () {
                             Navigator.push(
@@ -435,33 +393,55 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                               MaterialPageRoute(builder: (_) => SecureCameraScreen(targetRoomId: widget.roomId)),
                             );
                           },
+                          size: 40,
+                          iconSize: 22,
                         ),
                         // Text Field
                         Expanded(
                           child: TextField(
                             controller: _textController,
-                            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
-                            decoration: const InputDecoration(
+                            style: const TextStyle(color: Color(0xFFF0F6FC), fontSize: 14),
+                            decoration: InputDecoration(
                               hintText: 'Encrypted message...',
+                              hintStyle: const TextStyle(color: Color(0xFF6E7681), fontSize: 14),
                               isDense: true,
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(BallotRadius.full),
+                                borderSide: BorderSide(color: c.surfaceBorder),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(BallotRadius.full),
+                                borderSide: BorderSide(color: c.surfaceBorder),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(BallotRadius.full),
+                                borderSide: BorderSide(color: c.primary, width: 1.5),
+                              ),
+                              filled: true,
+                              fillColor: c.surfaceElevated,
                             ),
                             onSubmitted: (_) => _sendMessage(),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        // Voice Memo button (hold/tap to record) or Send Text button
+                        // Voice Memo or Send Text button
                         ValueListenableBuilder<TextEditingValue>(
                           valueListenable: _textController,
                           builder: (context, val, child) {
                             if (val.text.trim().isNotEmpty) {
-                              return IconButton(
-                                icon: const Icon(Icons.send_rounded, color: AppTheme.primaryLight),
+                              return BallotIconButton(
+                                icon: Icons.send_rounded,
+                                iconColor: c.onPrimary,
+                                backgroundColor: c.primary,
                                 onPressed: _sendMessage,
+                                size: 40,
+                                iconSize: 22,
                               );
                             }
-                            return IconButton(
-                              icon: const Icon(Icons.mic, color: AppTheme.primaryLight),
+                            return BallotIconButton(
+                              icon: Icons.mic,
+                              iconColor: c.primary,
                               tooltip: 'Record Encrypted Voice Memo',
                               onPressed: () {
                                 final policy = context.read<EnterprisePolicyService>().policy;
@@ -469,13 +449,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text('Microphone disabled by Organization Device Policy.'),
-                                      backgroundColor: AppTheme.danger,
+                                      backgroundColor: Color(0xFFF85149),
                                     ),
                                   );
                                   return;
                                 }
                                 hardware.startVoiceRecording();
                               },
+                              size: 40,
+                              iconSize: 22,
                             );
                           },
                         ),
@@ -488,8 +470,84 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     );
   }
 
+  Widget _voiceRecordOverlay(HardwareAccessService hardware, CommunicationService comms) {
+    final c = ballotColorsOf(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          color: const Color(0xFF58A6FF).withOpacity(0.1),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.mic, color: Color(0xFF58A6FF), size: 16),
+              const SizedBox(width: 6),
+              Text(
+                'Recording encrypted voice memo…',
+                style: const TextStyle(color: Color(0xFF58A6FF), fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            BallotIconButton(
+              icon: Icons.cancel,
+              iconColor: c.error,
+              onPressed: () => hardware.cancelVoiceRecording(),
+              size: 40,
+              iconSize: 22,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(BallotRadius.full),
+                  border: Border.all(color: c.primary),
+                ),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${hardware.audioRecordDuration}s',
+                        style: const TextStyle(color: Color(0xFF3FB950), fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.graphic_eq, size: 14, color: Color(0xFF3FB950)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            BallotIconButton(
+              icon: Icons.send,
+              iconColor: c.onPrimary,
+              backgroundColor: c.primary,
+              onPressed: () {
+                final wave = hardware.stopVoiceRecording();
+                comms.sendVoiceMessage(
+                  roomId: widget.roomId,
+                  durationSeconds: hardware.audioRecordDuration > 0 ? hardware.audioRecordDuration : 4,
+                  waveform: wave,
+                );
+              },
+              size: 40,
+              iconSize: 22,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildMessageBubble(ChatMessage msg) {
     final timeStr = DateFormat('HH:mm').format(msg.timestamp);
+    final c = ballotColorsOf(context);
 
     return Align(
       alignment: msg.isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -499,8 +557,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: msg.type == MessageType.incidentAlert
-              ? AppTheme.danger.withOpacity(0.2)
-              : (msg.isMe ? AppTheme.surfaceElevated : const Color(0xFF1F242C)),
+              ? c.error.withOpacity(0.2)
+              : (msg.isMe ? c.surfaceElevated : const Color(0xFF1F242C)),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(14),
             topRight: const Radius.circular(14),
@@ -509,8 +567,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ),
           border: Border.all(
             color: msg.type == MessageType.incidentAlert
-                ? AppTheme.danger
-                : (msg.isMe ? AppTheme.accentCyan.withOpacity(0.3) : AppTheme.surfaceBorder),
+                ? c.error
+                : (msg.isMe ? c.primary.withOpacity(0.3) : c.surfaceBorder),
           ),
         ),
         child: Column(
@@ -523,7 +581,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 child: Text(
                   msg.senderName,
                   style: const TextStyle(
-                    color: AppTheme.accentCyan,
+                    color: Color(0xFF58A6FF),
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -534,13 +592,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             if (msg.type == MessageType.text)
               Text(
                 msg.content,
-                style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
+                style: const TextStyle(color: Color(0xFFF0F6FC), fontSize: 14),
               )
             else if (msg.type == MessageType.voice)
-              AudioWaveBubble(
+              BallotVoiceBubble(
                 durationSeconds: msg.voiceDurationSeconds ?? 6,
-                waveform: msg.waveformAmplitudes,
                 isMe: msg.isMe,
+                onPlay: () {},
               )
             else if (msg.type == MessageType.image)
               _buildEvidencePhotoBubble(msg)
@@ -557,21 +615,21 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 if (msg.ttlSeconds != null && msg.expiresAt != null) ...[
-                  const Icon(Icons.timer_outlined, size: 11, color: AppTheme.warning),
+                  const Icon(Icons.timer_outlined, size: 11, color: Color(0xFFD29922)),
                   const SizedBox(width: 3),
                   _buildTtlCountdown(msg.expiresAt!),
                   const SizedBox(width: 6),
                 ],
                 Text(
                   timeStr,
-                  style: const TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                  style: const TextStyle(color: Color(0xFF6E7681), fontSize: 10),
                 ),
                 if (msg.isMe) ...[
                   const SizedBox(width: 4),
                   Icon(
                     msg.status == MessageStatus.read ? Icons.done_all : Icons.done,
                     size: 13,
-                    color: msg.status == MessageStatus.read ? AppTheme.accentCyan : AppTheme.textMuted,
+                    color: msg.status == MessageStatus.read ? const Color(0xFF58A6FF) : c.textMuted,
                   ),
                 ],
               ],
@@ -592,7 +650,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           decoration: BoxDecoration(
             color: Colors.black45,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppTheme.surfaceBorder),
+            border: Border.all(color: c.surfaceBorder),
           ),
           child: Stack(
             alignment: Alignment.center,
@@ -614,7 +672,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     children: [
                       Text(
                         'HASH: ${msg.tamperSha256 ?? 'SHA256-AUTHENTICATED'}',
-                        style: const TextStyle(color: AppTheme.primaryLight, fontSize: 9, fontFamily: 'monospace'),
+                        style: const TextStyle(color: Color(0xFF3FB950), fontSize: 9, fontFamily: 'monospace'),
                       ),
                       if (msg.watermarkMeta != null)
                         Text(
@@ -631,7 +689,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         if (msg.content.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(msg.content, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13)),
+            child: Text(msg.content, style: const TextStyle(color: Color(0xFFF0F6FC), fontSize: 13)),
           ),
       ],
     );
@@ -641,21 +699,21 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
+        color: c.surfaceElevated,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+        border: Border.all(color: c.primary.withOpacity(0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on, color: AppTheme.primary, size: 20),
+              const Icon(Icons.location_on, color: Color(0xFF2EA043), size: 20),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   msg.locationLabel ?? 'Polling Station Coordinate',
-                  style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(color: Color(0xFFF0F6FC), fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
             ],
@@ -665,7 +723,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             msg.latitude != null && msg.longitude != null
                 ? 'GPS: ${msg.latitude!.toStringAsFixed(4)}°, ${msg.longitude!.toStringAsFixed(4)}° (Verified)'
                 : 'GPS: Coordinates unavailable',
-            style: const TextStyle(color: AppTheme.textMuted, fontSize: 11, fontFamily: 'monospace'),
+            style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11, fontFamily: 'monospace'),
           ),
         ],
       ),
@@ -678,18 +736,18 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       children: [
         const Row(
           children: [
-            Icon(Icons.report, color: AppTheme.danger, size: 18),
+            Icon(Icons.report, color: Color(0xFFF85149), size: 18),
             SizedBox(width: 6),
             Text(
               'HIGH PRIORITY INCIDENT ALERT',
-              style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
+              style: TextStyle(color: Color(0xFFF85149), fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
             ),
           ],
         ),
         const SizedBox(height: 6),
         Text(
           msg.content,
-          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w500),
+          style: const TextStyle(color: Color(0xFFF0F6FC), fontSize: 13, fontWeight: FontWeight.w500),
         ),
       ],
     );
@@ -697,12 +755,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
   Widget _buildTtlCountdown(DateTime expiresAt) {
     final diff = expiresAt.difference(DateTime.now());
-    if (diff.isNegative) return const Text('Expired', style: TextStyle(color: AppTheme.danger, fontSize: 9));
+    if (diff.isNegative) return const Text('Expired', style: TextStyle(color: Color(0xFFF85149), fontSize: 9));
     final sec = diff.inSeconds;
     final display = sec > 60 ? '${(sec ~/ 60)}m' : '${sec}s';
     return Text(
       display,
-      style: const TextStyle(color: AppTheme.warning, fontSize: 9, fontWeight: FontWeight.bold),
+      style: const TextStyle(color: Color(0xFFD29922), fontSize: 9, fontWeight: FontWeight.bold),
     );
   }
 

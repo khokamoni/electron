@@ -5,7 +5,8 @@ import '../services/communication_service.dart';
 import '../services/hardware_access_service.dart';
 import '../services/livekit_media_service.dart';
 import '../models/call_session.dart';
-import '../theme/app_theme.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 
 class CallScreen extends StatefulWidget {
   const CallScreen({super.key});
@@ -21,11 +22,12 @@ class _CallScreenState extends State<CallScreen> {
     final livekit = context.watch<LiveKitMediaService>();
     final hardware = context.watch<HardwareAccessService>();
     final session = comms.activeCall;
+    final c = ballotColorsOf(context);
 
     if (session == null) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: Text('No Active Call')),
+      return Scaffold(
+        backgroundColor: c.background,
+        body: Center(child: Text('No Active Call', style: TextStyle(color: c.onSurfaceVariant))),
       );
     }
 
@@ -35,7 +37,7 @@ class _CallScreenState extends State<CallScreen> {
     final seconds = (session.durationSeconds % 60).toString().padLeft(2, '0');
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: c.background,
       body: SafeArea(
         child: Stack(
           children: [
@@ -52,7 +54,6 @@ class _CallScreenState extends State<CallScreen> {
                           child: lk.VideoTrackRenderer(livekit.remoteVideoTracks.first),
                         )
                       else
-                        // Fallback avatar while remote WebRTC track connects
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -61,8 +62,8 @@ class _CallScreenState extends State<CallScreen> {
                               height: 120,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppTheme.accentCyan, width: 2),
-                                color: AppTheme.surfaceElevated,
+                                border: Border.all(color: const Color(0xFF58A6FF), width: 2),
+                                color: c.surfaceElevated,
                               ),
                               child: Center(
                                 child: Text(
@@ -75,11 +76,11 @@ class _CallScreenState extends State<CallScreen> {
                             const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.videocam, color: AppTheme.accentCyan, size: 16),
+                                Icon(Icons.videocam, color: Color(0xFF58A6FF), size: 16),
                                 SizedBox(width: 6),
                                 Text(
                                   'Remote Stream: 1080p WebRTC DTLS-SRTP',
-                                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                                  style: TextStyle(color: Color(0xFF8B949E), fontSize: 12),
                                 ),
                               ],
                             ),
@@ -93,7 +94,7 @@ class _CallScreenState extends State<CallScreen> {
               // Audio Call Background
               Positioned.fill(
                 child: Container(
-                  color: AppTheme.background,
+                  color: c.background,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -102,11 +103,11 @@ class _CallScreenState extends State<CallScreen> {
                         height: 110,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppTheme.surfaceElevated,
-                          border: Border.all(color: AppTheme.primary, width: 2),
+                          color: c.surfaceElevated,
+                          border: Border.all(color: c.primary, width: 2),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.primary.withOpacity(0.2),
+                              color: c.primary.withOpacity(0.2),
                               blurRadius: 24,
                               spreadRadius: 4,
                             ),
@@ -129,16 +130,16 @@ class _CallScreenState extends State<CallScreen> {
                       Text(
                         session.title,
                         style: const TextStyle(
-                          color: AppTheme.textPrimary,
+                          color: Color(0xFFF0F6FC),
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        isDialing ? 'Securing Encrypted Key Exchange...' : 'Encrypted Voice Call ($minutes:$seconds)',
+                        isDialing ? 'Securing Encrypted Key Exchange…' : 'Encrypted Voice Call ($minutes:$seconds)',
                         style: TextStyle(
-                          color: isDialing ? AppTheme.warning : AppTheme.primaryLight,
+                          color: isDialing ? const Color(0xFFD29922) : const Color(0xFF3FB950),
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -157,9 +158,9 @@ class _CallScreenState extends State<CallScreen> {
                 height: 155,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceElevated,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.accentCyan, width: 1.5),
+                    color: c.surfaceElevated,
+                    borderRadius: BorderRadius.circular(BallotRadius.md),
+                    border: Border.all(color: const Color(0xFF58A6FF), width: 1.5),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.6),
@@ -220,11 +221,11 @@ class _CallScreenState extends State<CallScreen> {
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.7),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppTheme.surfaceBorder),
+                  border: Border.all(color: c.surfaceBorder),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lock_outline, color: AppTheme.primaryLight, size: 16),
+                    const Icon(Icons.lock_outline, color: Color(0xFF3FB950), size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -233,11 +234,11 @@ class _CallScreenState extends State<CallScreen> {
                         children: [
                           const Text(
                             'END-TO-END ENCRYPTED',
-                            style: TextStyle(color: AppTheme.primaryLight, fontSize: 10, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: Color(0xFF3FB950), fontSize: 10, fontWeight: FontWeight.w700),
                           ),
                           Text(
                             'SAS Safety Code: ${session.encryptionSasCode}',
-                            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontFamily: 'monospace'),
+                            style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11, fontFamily: 'monospace'),
                           ),
                         ],
                       ),
@@ -247,10 +248,10 @@ class _CallScreenState extends State<CallScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppTheme.primary.withOpacity(0.2),
+                          color: c.primary.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text('VERIFIED', style: TextStyle(color: AppTheme.primaryLight, fontSize: 9, fontWeight: FontWeight.bold)),
+                        child: const Text('VERIFIED', style: TextStyle(color: Color(0xFF3FB950), fontSize: 9, fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
@@ -266,7 +267,6 @@ class _CallScreenState extends State<CallScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Control Buttons Row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -275,7 +275,7 @@ class _CallScreenState extends State<CallScreen> {
                         icon: session.isLocalMicMuted ? Icons.mic_off : Icons.mic,
                         label: session.isLocalMicMuted ? 'Unmute' : 'Mute',
                         isActive: session.isLocalMicMuted,
-                        activeColor: AppTheme.danger,
+                        activeColor: c.error,
                         onTap: () => comms.toggleCallMic(),
                       ),
                       // Video Toggle
@@ -284,7 +284,7 @@ class _CallScreenState extends State<CallScreen> {
                           icon: session.isLocalVideoEnabled ? Icons.videocam : Icons.videocam_off,
                           label: session.isLocalVideoEnabled ? 'Cam Off' : 'Cam On',
                           isActive: !session.isLocalVideoEnabled,
-                          activeColor: AppTheme.danger,
+                          activeColor: c.error,
                           onTap: () => comms.toggleCallVideo(),
                         ),
                       // Speaker Toggle
@@ -292,7 +292,7 @@ class _CallScreenState extends State<CallScreen> {
                         icon: session.isSpeakerOn ? Icons.volume_up : Icons.volume_down,
                         label: 'Speaker',
                         isActive: session.isSpeakerOn,
-                        activeColor: AppTheme.accentCyan,
+                        activeColor: const Color(0xFF58A6FF),
                         onTap: () => comms.toggleCallSpeaker(),
                       ),
                       // End Call Button
@@ -305,10 +305,10 @@ class _CallScreenState extends State<CallScreen> {
                           width: 60,
                           height: 60,
                           decoration: const BoxDecoration(
-                            color: AppTheme.danger,
+                            color: Color(0xFFF85149),
                             shape: BoxShape.circle,
                             boxShadow: [
-                              BoxShadow(color: AppTheme.danger, blurRadius: 16, spreadRadius: 1),
+                              BoxShadow(color: Color(0xFFF85149), blurRadius: 16, spreadRadius: 1),
                             ],
                           ),
                           child: const Icon(Icons.call_end, color: Colors.white, size: 28),
@@ -341,9 +341,9 @@ class _CallScreenState extends State<CallScreen> {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: isActive ? activeColor : AppTheme.surfaceElevated,
+              color: isActive ? activeColor : const Color(0xFF21262D),
               shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.surfaceBorder),
+              border: Border.all(color: const Color(0xFF30363D)),
             ),
             child: Icon(icon, color: Colors.white, size: 22),
           ),
@@ -351,7 +351,7 @@ class _CallScreenState extends State<CallScreen> {
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11),
+          style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11),
         ),
       ],
     );

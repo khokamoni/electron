@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Node Detail Control Center — BallotGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#002547',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B5F',
+        'light-on-primary-container': '#D3E4FF',
+        'light-secondary': '#3B6750',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BDEED0',
+        'light-on-secondary-container': '#073824',
+        'light-tertiary': '#763300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CCDBF3',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#DFE2EB',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C3C6CF',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ABC8F4',
+        'dark-primary': '#ABC8F4',
+        'dark-on-primary': '#0F3155',
+        'dark-primary-container': '#1B3B5F',
+        'dark-on-primary-container': '#D3E4FF',
+        'dark-secondary': '#A2D1B5',
+        'dark-on-secondary': '#073824',
+        'dark-secondary-container': '#25513C',
+        'dark-on-secondary-container': '#BDEED0',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#622900',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#43474E',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#43474E',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#426086',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Node Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back to Fleet Dashboard" class="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">NODE-009 Control</h1>
+          <span class="font-mono text-mono-sm text-light-error" data-design-text-token="mono-sm">PRECINCT-09 · SOS</span>
+        </div>
+      </div>
+      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">BAT 72%</span>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Live Cam / Mic / Audio Channel -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Live Cam &amp; Audio Channel</h2>
+          <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">REAR CAM · E2EE</span>
+        </div>
+        <div class="relative rounded-md overflow-hidden border border-light-outline-variant bg-dark-surface">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBogLEctoowNbvtW0Cb-a2UXKW1uV9GV6Yi6DxWcykKscoOF-kPL17ccZlHSjV0vpuQARfGK3_a5UeYWmNlbANNYpZjrzIEbyYp2n8SJfCayARJ53RnTSMrisraLZ6L2jaoL2cb6cKy4rC0-LuPOAqkplvTQWWfh7KLhSdaei-KMVH_PhPGSlVtqzsWwM-_3X8Y1kLS-hVFCY83xXMpNKxMUXzOZHLdnqAoyLm8YmtrutmFXYvFKoi5F6kaexsh4Q" alt="Live remote camera stream from Precinct-09" class="w-full h-44 object-cover">
+          <div class="bg-dark-surface/90 px-gutter-md py-gutter-sm flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">GPS 38.8951° N, 77.0364° W</span>
+            <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">MIC LIVE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recording Controls (Front / Back Video) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Remote Recording</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="py-gutter-md px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Record Front</span>
+          </button>
+          <button type="button" class="py-gutter-md px-gutter-sm rounded bg-light-primary text-light-on-primary flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">radio_button_checked</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Record Back</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Hardware Lockouts & Per-Device Safety Settings -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Hardware Lockouts &amp; Safety</h2>
+        <div class="flex flex-col gap-gutter-sm">
+          <label class="flex items-center justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Lock Device Screen</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Forces immediate PIN gate</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-light-surface-variant">
+              <span class="inline-block h-5 w-5 translate-x-1 rounded-full bg-light-surface-container-lowest"></span>
+            </button>
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Disable Local Camera</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Hardware-level sensor lockout</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-light-surface-variant">
+              <span class="inline-block h-5 w-5 translate-x-1 rounded-full bg-light-surface-container-lowest"></span>
+            </button>
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">High-Frequency GPS Beacon</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">15s telemetry interval</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-light-secondary">
+              <span class="inline-block h-5 w-5 translate-x-6 rounded-full bg-light-on-secondary"></span>
+            </button>
+          </label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

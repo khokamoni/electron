@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decoy Calculator — CalcUtil</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#002547',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B5F',
+        'light-on-primary-container': '#D3E4FF',
+        'light-secondary': '#3B6750',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BDEED0',
+        'light-on-secondary-container': '#073824',
+        'light-tertiary': '#763300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CCDBF3',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#DFE2EB',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C3C6CF',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ABC8F4',
+        'dark-primary': '#ABC8F4',
+        'dark-on-primary': '#0F3155',
+        'dark-primary-container': '#1B3B5F',
+        'dark-on-primary-container': '#D3E4FF',
+        'dark-secondary': '#A2D1B5',
+        'dark-on-secondary': '#073824',
+        'dark-secondary-container': '#25513C',
+        'dark-on-secondary-container': '#BDEED0',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#622900',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#43474E',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#43474E',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#426086',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between p-page-margin" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Ordinary Utility Header -->
+    <header class="pt-gutter-sm flex items-center justify-between">
+      <h1 class="font-headline text-title-md text-light-on-surface-variant" data-design-text-token="title-md">Standard Calculator</h1>
+      <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">DEG</span>
+    </header>
+
+    <!-- Display Readout -->
+    <main class="flex flex-col gap-gutter-lg my-auto">
+      <section aria-label="Calculator display" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col items-end justify-end gap-gutter-xs min-h-[140px]">
+        <span id="calc-expr" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">125 × 4</span>
+        <output id="calc-display" class="font-display text-display-lg-mobile text-light-on-surface tabular-nums" data-design-text-token="display-lg-mobile">500</output>
+      </section>
+
+      <!-- Keypad Grid -->
+      <section aria-label="Calculator keypad" class="grid grid-cols-4 gap-gutter-sm">
+        <button type="button" data-key="C" class="calc-key h-16 rounded-md bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-high">C</button>
+        <button type="button" data-key="±" class="calc-key h-16 rounded-md bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-high">±</button>
+        <button type="button" data-key="%" class="calc-key h-16 rounded-md bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-high">%</button>
+        <button type="button" data-key="/" class="calc-key h-16 rounded-md bg-light-surface-container-high text-light-primary font-title text-title-lg hover:bg-light-surface-container-highest">÷</button>
+
+        <button type="button" data-key="7" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">7</button>
+        <button type="button" data-key="8" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">8</button>
+        <button type="button" data-key="9" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">9</button>
+        <button type="button" data-key="*" class="calc-key h-16 rounded-md bg-light-surface-container-high text-light-primary font-title text-title-lg hover:bg-light-surface-container-highest">×</button>
+
+        <button type="button" data-key="4" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">4</button>
+        <button type="button" data-key="5" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">5</button>
+        <button type="button" data-key="6" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">6</button>
+        <button type="button" data-key="-" class="calc-key h-16 rounded-md bg-light-surface-container-high text-light-primary font-title text-title-lg hover:bg-light-surface-container-highest">−</button>
+
+        <button type="button" data-key="1" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">1</button>
+        <button type="button" data-key="2" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">2</button>
+        <button type="button" data-key="3" class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">3</button>
+        <button type="button" data-key="+" class="calc-key h-16 rounded-md bg-light-surface-container-high text-light-primary font-title text-title-lg hover:bg-light-surface-container-highest">+</button>
+
+        <button type="button" data-key="0" class="calc-key col-span-2 h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">0</button>
+        <button type="button" data-key="." class="calc-key h-16 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-title text-title-lg hover:bg-light-surface-container-low">.</button>
+        <button type="button" data-key="=" class="calc-key h-16 rounded-md bg-light-secondary text-light-on-secondary font-title text-title-lg hover:opacity-95">=</button>
+      </section>
+    </main>
+
+    <!-- Discreet Version Footer (Long-Press to Exit to Lock Screen) -->
+    <footer class="pt-gutter-md pb-gutter-sm flex flex-col items-center gap-gutter-xs">
+      <button id="version-exit-trigger" type="button" title="Long-press 2 seconds to return to lock screen" class="px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low select-none">
+        <span id="version-label" class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">CalcUtil v2.4.1 (build 108)</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      let current = '500';
+      let expr = '125 × 4';
+      let resetNext = true;
+      const display = document.getElementById('calc-display');
+      const exprEl = document.getElementById('calc-expr');
+
+      document.querySelectorAll('.calc-key').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-key');
+          if (k === 'C') {
+            current = '0';
+            expr = '';
+            resetNext = false;
+          } else if (k === '=') {
+            try {
+              const sanitized = (expr + current).replace(/[^0-9+\-*/.%]/g, '');
+              const val = Function('"use strict";return (' + sanitized + ')')();
+              expr = expr + current + ' =';
+              current = String(Number.isFinite(val) ? val : 'Error');
+              resetNext = true;
+            } catch (e) {
+              current = 'Error';
+            }
+          } else if (['+', '-', '*', '/'].includes(k)) {
+            expr = current + ' ' + k + ' ';
+            resetNext = true;
+          } else if (k === '±') {
+            current = current.startsWith('-') ? current.slice(1) : (current === '0' ? '0' : '-' + current);
+          } else if (k === '%') {
+            current = String(parseFloat(current || '0') / 100);
+          } else {
+            current = (resetNext || current === '0') && k !== '.' ? k : current + k;
+            resetNext = false;
+          }
+          display.textContent = current;
+          exprEl.textContent = expr || ' ';
+        });
+      });
+
+      const trigger = document.getElementById('version-exit-trigger');
+      const label = document.getElementById('version-label');
+      let timer = null;
+      const startHold = () => {
+        label.textContent = 'Returning to Lock Screen...';
+        timer = setTimeout(() => {
+          label.textContent = 'Lock Screen Ready';
+        }, 1800);
+      };
+      const cancelHold = () => {
+        if (timer) clearTimeout(timer);
+        label.textContent = 'CalcUtil v2.4.1 (build 108)';
+      };
+      trigger.addEventListener('pointerdown', startHold);
+      trigger.addEventListener('pointerup', cancelHold);
+      trigger.addEventListener('pointerleave', cancelHold);
+    })();
+  </script>
+
+
+</body></html>

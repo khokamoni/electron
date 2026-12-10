@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Fleet Dashboard — BallotGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#002547',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B5F',
+        'light-on-primary-container': '#D3E4FF',
+        'light-secondary': '#3B6750',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BDEED0',
+        'light-on-secondary-container': '#073824',
+        'light-tertiary': '#763300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#331200',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CCDBF3',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#DFE2EB',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C3C6CF',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ABC8F4',
+        'dark-primary': '#ABC8F4',
+        'dark-on-primary': '#0F3155',
+        'dark-primary-container': '#1B3B5F',
+        'dark-on-primary-container': '#D3E4FF',
+        'dark-secondary': '#A2D1B5',
+        'dark-on-secondary': '#073824',
+        'dark-secondary-container': '#25513C',
+        'dark-on-secondary-container': '#BDEED0',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#622900',
+        'dark-on-tertiary-container': '#FFDBCA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#43474E',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#43474E',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#426086',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Fleet Command Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back to Admin Portal" class="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Fleet Command</h1>
+          <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">18 NODES · 1 SOS</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-error-container text-light-on-error-container">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">warning</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">P-09 Alert</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Live GPS Satellite Map -->
+      <section aria-label="Live GPS satellite map" class="relative rounded-md overflow-hidden border border-light-outline-variant bg-dark-surface">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGYvEnRo_DEaoIvqEcrkTZlszST6SIFq3ZObG22cg7WfpFbCCaNQBWuiLBHIfL-dR6sM-oIFc5vfc_KQP1a39emVKIFFYUd4vKZy3u94_Chk70cggo7hJvq0fabgQKQURcbwCDYtKLvxB2Pw5fBLGSPb2-ovvX3_2Oo4Rv9Mi0KCNyJpoE8c9D4HvVp1Rnqkw-KtLfhS9qcJ5vAO2VbZ-q6SyC7ArJgVHnse_cCVCD5bWzIfKmfmyEF8vPAHkRY-aE" alt="District 4 live satellite map" class="w-full h-52 object-cover">
+        <!-- Map Pin Overlays -->
+        <div class="absolute top-6 left-10 px-gutter-xs py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-mono text-mono-sm" data-design-text-token="mono-sm">N-041</div>
+        <div class="absolute top-16 right-12 px-gutter-xs py-gutter-xs rounded-sm bg-light-secondary text-light-on-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">N-018</div>
+        <div class="absolute bottom-8 left-24 px-gutter-xs py-gutter-xs rounded-sm bg-light-error text-light-on-error font-mono text-mono-sm" data-design-text-token="mono-sm">SOS N-009</div>
+      </section>
+
+      <!-- Per-Node Remote Control Deck -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Per-Node Remote Control Deck</h2>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">HQ AUTH</span>
+        </div>
+
+        <!-- Node Card 1: SOS Alert Node -->
+        <article class="rounded-md bg-light-surface-container-lowest border border-light-error p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">NODE-009 · Precinct-09</h3>
+              <span class="font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">SOS ACTIVE · 38.8951° N, 77.0364° W</span>
+            </div>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">
+              <span data-design-text-token="label-md">Inspect</span>
+            </button>
+          </header>
+
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button type="button" class="py-gutter-sm px-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex flex-col items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam_off</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Kill Cam</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex flex-col items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic_off</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Kill Mic</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex flex-col items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Ping GPS</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container flex flex-col items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">radio_button_checked</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Record</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-xs rounded bg-light-tertiary-container text-light-on-tertiary-container flex flex-col items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Lock</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-xs rounded bg-light-error text-light-on-error flex flex-col items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_forever</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Wipe</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Node Card 2: Normal Node -->
+        <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">NODE-041 · Precinct-14 North</h3>
+            <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">VERIFIED · BATTERY 84%</span>
+          </div>
+          <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Control</span>
+          </button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

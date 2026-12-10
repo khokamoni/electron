@@ -2,14 +2,15 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../services/hardware_access_service.dart';
 import '../services/security_service.dart';
 import '../services/communication_service.dart';
 import '../services/enterprise_policy_service.dart';
-import '../services/mock_data_service.dart';
-import '../theme/app_theme.dart';
+import '../models/user_profile.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 
 class SecureCameraScreen extends StatefulWidget {
   final String? targetRoomId;
@@ -96,7 +97,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
         hash = sec.generateEvidenceHash(
           rawContent: 'IMG_${now.millisecondsSinceEpoch}_${loc.stationName}',
           stationId: loc.stationName,
-          agentId: sec.currentUser?.id ?? MockDataService.currentUser.id,
+          agentId: sec.currentUser?.id ?? 'EC',
           timestamp: now,
         );
       }
@@ -104,7 +105,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
       hash = sec.generateEvidenceHash(
         rawContent: 'IMG_${now.millisecondsSinceEpoch}_${loc.stationName}',
         stationId: loc.stationName,
-        agentId: sec.currentUser?.id ?? MockDataService.currentUser.id,
+        agentId: sec.currentUser?.id ?? 'EC',
         timestamp: now,
       );
     }
@@ -138,7 +139,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('📷 Stamped evidence encrypted and submitted to Legal Desk.'),
-        backgroundColor: AppTheme.primary,
+        backgroundColor: Color(0xFF2EA043),
       ),
     );
 
@@ -161,29 +162,30 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
     final policy = context.watch<EnterprisePolicyService>().policy;
     final loc = hardware.currentLocation;
     final timeStampStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
+    final c = ballotColorsOf(context);
 
     if (!policy.isCameraEnabled) {
       return Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(title: const Text('CAMERA LOCKED BY ADMIN')),
+        appBar: AppBar(title: const Text('CAMERA LOCKED BY ADMIN'), backgroundColor: Colors.black),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(28.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.no_photography, size: 64, color: AppTheme.danger),
+                const Icon(Icons.no_photography, size: 64, color: Color(0xFFF85149)),
                 const SizedBox(height: 16),
                 const Text(
                   'CAMERA DISABLED BY ORGANIZATION POLICY',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: TextStyle(color: Color(0xFFF85149), fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'The Election Commission Administrator has locked out camera hardware for this device (Restricted Ballot Zone). Contact Command HQ to modify device profile.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                  style: TextStyle(color: Color(0xFF8B949E), fontSize: 12),
                 ),
                 const SizedBox(height: 20),
                 OutlinedButton(
@@ -198,6 +200,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
     }
 
     return PopScope(
+      canPop: true,
       onPopInvoked: (_) {
         hardware.setCameraActive(false);
       },
@@ -205,7 +208,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
         backgroundColor: Colors.black,
         appBar: AppBar(
           backgroundColor: Colors.black,
-          title: const Text('SECURE EVIDENCE CAMERA'),
+          title: const Text('TAMPER-PROOF CAMERA'),
           actions: [
             IconButton(
               icon: Icon(
@@ -234,13 +237,13 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFF161B22),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.accentCyan.withOpacity(0.5), width: 1.5),
+                    borderRadius: BorderRadius.circular(BallotRadius.md),
+                    border: Border.all(color: const Color(0xFF58A6FF).withOpacity(0.5), width: 1.5),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
                     children: [
-                      // Viewfinder stream canvas (Real hardware CameraPreview or captured JPEG)
+                      // Viewfinder stream
                       Positioned.fill(
                         child: _isCaptured && _capturedBytes != null
                             ? Image.memory(_capturedBytes!, fit: BoxFit.cover)
@@ -255,7 +258,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                                           Icon(
                                             _isCaptured ? Icons.check_circle_outline : Icons.camera,
                                             size: 80,
-                                            color: _isCaptured ? AppTheme.primaryLight : Colors.white12,
+                                            color: _isCaptured ? const Color(0xFF3FB950) : Colors.white12,
                                           ),
                                           const SizedBox(height: 12),
                                           Text(
@@ -263,7 +266,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                                                 ? 'EVIDENCE FROZEN & CRYPTO-HASHED'
                                                 : 'LIVE HARDWARE SENSOR STREAM (${hardware.isFrontCamera ? "FRONT" : "REAR"})',
                                             style: TextStyle(
-                                              color: _isCaptured ? AppTheme.primaryLight : AppTheme.textMuted,
+                                              color: _isCaptured ? const Color(0xFF3FB950) : c.textMuted,
                                               fontSize: 11,
                                               fontWeight: FontWeight.bold,
                                               letterSpacing: 1,
@@ -282,7 +285,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                         ),
                       ),
 
-                      // Live Cryptographic Overlay Stamp (Anti-tamper watermark)
+                      // Live Cryptographic Overlay Stamp
                       Positioned(
                         bottom: 12,
                         left: 12,
@@ -291,8 +294,8 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.black.withOpacity(0.75),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+                            borderRadius: BorderRadius.circular(BallotRadius.sm),
+                            border: Border.all(color: c.primary.withOpacity(0.4)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,14 +303,14 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.verified, color: AppTheme.primaryLight, size: 13),
+                                  const Icon(Icons.verified, color: Color(0xFF3FB950), size: 13),
                                   const SizedBox(width: 4),
                                   Text(
                                     _isCaptured
-                                        ? 'SHA256: ${_lastCapturedHash!}'
+                                        ? 'SHA-256: ${_lastCapturedHash!}'
                                         : 'SHA-256 REALTIME HARDWARE EVIDENCE STAMP',
                                     style: const TextStyle(
-                                      color: AppTheme.primaryLight,
+                                      color: Color(0xFF3FB950),
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
                                       fontFamily: 'monospace',
@@ -337,7 +340,7 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: Colors.red.withOpacity(0.8),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(BallotRadius.sm),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -366,8 +369,8 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                       GestureDetector(
                         onTap: _capturePhoto,
                         child: Container(
-                          width: 76,
-                          height: 76,
+                          width: 80,
+                          height: 80,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 4),
@@ -382,12 +385,15 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                           ),
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.info_outline, color: AppTheme.textMuted),
+                      BallotIconButton(
+                        icon: Icons.info_outline,
+                        iconColor: c.textMuted,
                         tooltip: 'Cryptographic admissibility info',
                         onPressed: () {
                           _showAdmissibilityInfo(context);
                         },
+                        size: 40,
+                        iconSize: 22,
                       ),
                     ],
                   ),
@@ -396,16 +402,30 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                 // Review & Dispatch Form
                 Container(
                   padding: const EdgeInsets.all(16),
-                  color: AppTheme.surfaceElevated,
+                  color: c.surfaceElevated,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextField(
                         controller: _captionController,
-                        style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
-                        decoration: const InputDecoration(
+                        style: const TextStyle(color: Color(0xFFF0F6FC), fontSize: 13),
+                        decoration: InputDecoration(
                           hintText: 'Add incident observation note (e.g. Broken ballot box lock)',
                           isDense: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(BallotRadius.md),
+                            borderSide: BorderSide(color: c.surfaceBorder),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(BallotRadius.md),
+                            borderSide: BorderSide(color: c.surfaceBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(BallotRadius.md),
+                            borderSide: BorderSide(color: c.primary, width: 1.5),
+                          ),
+                          filled: true,
+                          fillColor: c.surfaceContainerLow,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -414,15 +434,26 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
                           Expanded(
                             child: OutlinedButton(
                               onPressed: _retake,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: c.textPrimary,
+                                side: BorderSide(color: c.surfaceBorder),
+                              ),
                               child: const Text('Retake'),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: ElevatedButton.icon(
-                              icon: const Icon(Icons.send_rounded, size: 16),
-                              label: const Text('Dispatch Proof'),
+                            child: BallotPrimaryButton(
                               onPressed: _dispatchEvidence,
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisSize.center,
+                                children: [
+                                  Icon(Icons.send_rounded, size: 16),
+                                  SizedBox(width: 8),
+                                  Text('Dispatch Proof'),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -441,16 +472,16 @@ class _SecureCameraScreenState extends State<SecureCameraScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
+        backgroundColor: ballotColorsOf(context).surface,
         title: const Text('Cryptographic Admissibility'),
         content: const Text(
           'Photos taken through ElectGuard camera have their SHA-256 hash automatically embedded along with satellite timestamp and coordinates. Any subsequent alteration or Photoshop tampering breaks the hash signature, ensuring validity in election court challenges.',
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+          style: TextStyle(color: Color(0xFF8B949E), fontSize: 13),
         ),
         actions: [
-          ElevatedButton(
-            child: const Text('Understood'),
+          BallotPrimaryButton(
             onPressed: () => Navigator.pop(ctx),
+            child: const Text('Understood'),
           ),
         ],
       ),

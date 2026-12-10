@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/user_profile.dart';
@@ -5,9 +7,8 @@ import '../services/security_service.dart';
 import '../services/communication_service.dart';
 import '../services/firebase_sync_service.dart';
 import '../services/self_hosted_sync_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/security_badge.dart';
-import '../widgets/server_settings_dialog.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -16,21 +17,19 @@ class LockScreen extends StatefulWidget {
   State<LockScreen> createState() => _LockScreenState();
 }
 
-class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateMixin {
+class _LockScreenState extends State<LockScreen> {
   String _enteredPin = '';
   String? _errorMessage;
-  late AnimationController _pulseController;
   bool _showErrorPulse = false;
 
   void _onDigit(String d) {
-    if (_enteredPin.length < 4) {
+    if (_enteredPin.length < 6) {
       setState(() {
         _enteredPin += d;
         _errorMessage = null;
         _showErrorPulse = false;
       });
-
-      if (_enteredPin.length == 4) {
+      if (_enteredPin.length == 6) {
         _verifyPin();
       }
     }
@@ -55,351 +54,35 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
         _enteredPin = '';
         _errorMessage = 'Invalid Security Key. Attempts logged.';
         _showErrorPulse = true;
-        // Pulse error state for 1.5s then reset
-        Future.delayed(AppTheme.motionSlow, () {
-          if (mounted) setState(() => _showErrorPulse = false);
-        });
+      });
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (mounted) setState(() => _showErrorPulse = false);
       });
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final sec = context.watch<SecurityService>();
-
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            children: [
-              // Security Header + Server Settings
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(width: 36),
-                  const SecurityBadge(
-                    label: 'AES-256 E2EE SHIELDED',
-                    icon: Icons.shield_outlined,
-                    color: AppTheme.primary,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.dns_outlined, color: AppTheme.accentCyan, size: 20),
-                    tooltip: 'Server & LiveKit URL Config',
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (_) => const ServerSettingsDialog(),
-                      );
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // App Icon & Title
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5), width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.primary.withValues(alpha: 0.2),
-                      blurRadius: 18,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.how_to_vote_rounded,
-                  color: AppTheme.primaryLight,
-                  size: 34,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'ELECTGUARD',
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Election Confidential Comms & Field Observer Vault',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Wipe Notification if zeroized
-              if (sec.isWiped)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppTheme.danger.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.danger),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.warning_amber_rounded, color: AppTheme.danger, size: 20),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'DATA ZEROIZED: Device is in blank forensic state.',
-                          style: TextStyle(color: AppTheme.danger, fontSize: 11, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          sec.resetWipeState();
-                          _showProvisionDialog(context);
-                        },
-                        child: const Text('RE-PROVISION', style: TextStyle(fontSize: 10, color: Colors.white)),
-                      ),
-                    ],
-                  ),
-                ),
-
-              // PIN Indicator dots with subtle pulse on error
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(4, (index) {
-                  final isFilled = index < _enteredPin.length;
-                  return AnimatedContainer(
-                    duration: AppTheme.motionFast,
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: isFilled ? AppTheme.accentCyan : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isFilled ? AppTheme.accentCyan : AppTheme.surfaceBorder,
-                        width: 2,
-                      ),
-                      boxShadow: isFilled && _showErrorPulse && index == _enteredPin.length - 1
-                          ? [
-                              BoxShadow(
-                                color: AppTheme.accentCyan.withOpacity(0.5),
-                                blurRadius: 8,
-                              )
-                            ]
-                          : null,
-                    ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 12),
-
-              // Error feedback with pulse animation
-              if (_errorMessage != null)
-                AnimatedSwitcher(
-                  duration: AppTheme.motionFast,
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    return ScaleTransition(
-                      scale: animation,
-                      child: child,
-                    );
-                  },
-                  child: Padding(
-                    key: ValueKey(_errorMessage),
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Tooltip(
-                      message: _errorMessage!,
-                      child: Text(
-                        _errorMessage!,
-                        style: const TextStyle(
-                          color: AppTheme.danger,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                const Text(
-                  'Enter 4-Digit Security PIN',
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-                ),
-
-              // Initial Admin bootstrap only when neither this device nor the server has an Admin yet.
-              if (sec.showInitialAdminSetup)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppTheme.accentCyan),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    icon: const Icon(Icons.admin_panel_settings_outlined, size: 16, color: AppTheme.accentCyan),
-                    label: const Text(
-                      'Initial Admin Setup (First Boot)',
-                      style: TextStyle(color: AppTheme.accentCyan, fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                    onPressed: () => _showProvisionDialog(context),
-                  ),
-                ),
-
-              const SizedBox(height: 16),
-
-              // Numeric Keypad
-              _buildKeypad(),
-
-              const SizedBox(height: 16),
-
-              // Biometric or emergency wipe triggers
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Tooltip(
-                    message: 'Unlock with Fingerprint or Face ID',
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.fingerprint, color: AppTheme.accentCyan, size: 20),
-                      label: const Text('Biometric ID', style: TextStyle(color: AppTheme.accentCyan, fontSize: 12)),
-                      onPressed: () async {
-                        final ok = await sec.authenticateWithBiometrics();
-                        if (!ok && mounted) {
-                          setState(() {
-                            _errorMessage = sec.isProvisioned
-                                ? 'Biometric authentication failed or unavailable.'
-                                : 'Provision device PINs before using Biometric ID.';
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                  Tooltip(
-                    message: 'Permanently shred all cryptographic keys and data',
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.delete_forever, color: AppTheme.danger, size: 18),
-                      label: const Text('Panic Wipe', style: TextStyle(color: AppTheme.danger, fontSize: 12)),
-                      onPressed: () {
-                        _showPanicWipeConfirm(context);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildKeypad() {
-    return Column(
-      children: [
-        _buildKeypadRow(['1', '2', '3']),
-        const SizedBox(height: 12),
-        _buildKeypadRow(['4', '5', '6']),
-        const SizedBox(height: 12),
-        _buildKeypadRow(['7', '8', '9']),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            const SizedBox(width: 72, height: 56),
-            _keypadButton('0'),
-            SizedBox(
-              width: 72,
-              height: 56,
-              child: IconButton(
-                icon: const Icon(Icons.backspace_outlined, color: AppTheme.textSecondary),
-                onPressed: _onBackspace,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildKeypadRow(List<String> digits) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: digits.map((d) => _keypadButton(d)).toList(),
-    );
-  }
-
-  Widget _keypadButton(String digit) {
-    return SizedBox(
-      width: 72,
-      height: 56,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppTheme.surfaceElevated,
-          side: const BorderSide(color: AppTheme.surfaceBorder),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        onPressed: () => _onDigit(digit),
-        child: Text(
-          digit,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-      ),
-    );
   }
 
   void _showPanicWipeConfirm(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        title: const Row(
+        backgroundColor: ballotColorsOf(context).surface,
+        title: Row(
           children: [
-            Icon(Icons.warning, color: AppTheme.danger),
-            SizedBox(width: 8),
-            Text('Zeroize Memory?'),
+            Icon(BallotIcon.deleteForever, color: ballotColorsOf(context).error),
+            const SizedBox(width: 8),
+            const Text('Zeroize Memory?'),
           ],
         ),
         content: const Text(
           'This will immediately shred all cryptographic keys, chat transcripts, voice messages, and evidence photos. This cannot be undone.',
-          style: TextStyle(color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 12),
         ),
         actions: [
           TextButton(
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+            child: const Text('Cancel', style: TextStyle(fontSize: 11)),
             onPressed: () => Navigator.pop(ctx),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
-            child: const Text('SHRED EVERYTHING'),
+          BallotDestructiveButton(
             onPressed: () async {
               Navigator.pop(ctx);
               await context.read<SecurityService>().executePanicWipe();
@@ -408,11 +91,19 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Cryptographic keys and data destroyed.'),
-                    backgroundColor: AppTheme.danger,
+                    backgroundColor: Color(0xFFFFB4AB),
                   ),
                 );
               }
             },
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(BallotIcon.deleteForever, size: 20),
+                SizedBox(width: 8),
+                Text('PANIC WIPE TRIGGER'),
+              ],
+            ),
           ),
         ],
       ),
@@ -429,103 +120,357 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.surface,
-          title: const Text('Initial Admin Setup'),
-          content: SingleChildScrollView(
-            child: Column(
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ballotColorsOf(context).surface,
+        title: const Text('Initial Admin Setup', style: TextStyle(fontSize: 15)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Provision the primary Admin account. Additional Exit Node & Admin PINs can only be created inside the Admin Panel.',
+                style: TextStyle(fontSize: 11, color: Color(0xFF43474E)),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Admin Identity / Name', hintText: 'e.g. Chief Administrator'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: entityCtrl,
+                decoration: const InputDecoration(labelText: 'Entity / Organization', hintText: 'e.g. HQ Command'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: pinCtrl,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(labelText: '4-Digit Admin Access PIN'),
+              ),
+              TextField(
+                controller: duressCtrl,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(labelText: 'Duress PIN (Optional, 4 digits)'),
+              ),
+              if (dialogError != null) ...[
+                const SizedBox(height: 8),
+                Text(dialogError!, style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 11)),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(fontSize: 11)),
+          ),
+          BallotPrimaryButton(
+            onPressed: () async {
+              final sec = context.read<SecurityService>();
+              final error = await sec.createUserWithPin(
+                name: nameCtrl.text,
+                entity: entityCtrl.text,
+                accountType: UserAccountType.admin,
+                pin: pinCtrl.text,
+                duressPin: duressCtrl.text,
+              );
+              if (error != null) {
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(error), backgroundColor: ballotColorsOf(context).error),
+                );
+                return;
+              }
+              if (sec.registeredUsers.isNotEmpty) {
+                await FirebaseSyncService.instance.syncUserProfile(sec.registeredUsers.last);
+                await SelfHostedSyncService.instance.bootstrapAdmin(
+                  name: nameCtrl.text.trim(),
+                  entity: entityCtrl.text.trim(),
+                  pin: pinCtrl.text.trim(),
+                  duressPin: duressCtrl.text.trim(),
+                );
+              }
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: const Row(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Provision the primary Admin account. Additional Exit Node & Admin PINs can only be created inside the Admin Panel.',
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Admin Identity / Name',
-                    hintText: 'e.g. Chief Administrator',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: entityCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Entity / Organization',
-                    hintText: 'e.g. HQ Command',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: pinCtrl,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: const InputDecoration(labelText: '4-Digit Admin Access PIN'),
-                ),
-                TextField(
-                  controller: duressCtrl,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: const InputDecoration(labelText: 'Duress / Decoy PIN (Optional, 4 digits)'),
-                ),
-                if (dialogError != null) ...[
-                  const SizedBox(height: 8),
-                  Text(dialogError!, style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
-                ],
+                Text('CREATE ADMIN', style: TextStyle(fontSize: 11)),
               ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final sec = context.read<SecurityService>();
-                final error = await sec.createUserWithPin(
-                  name: nameCtrl.text,
-                  entity: entityCtrl.text,
-                  accountType: UserAccountType.admin,
-                  pin: pinCtrl.text,
-                  duressPin: duressCtrl.text,
-                );
+        ],
+      ),
+    );
+  }
 
-                if (error != null) {
-                  setDialogState(() => dialogError = error);
-                  return;
-                }
+  @override
+  Widget build(BuildContext context) {
+    final c = ballotColorsOf(context);
+    final sec = context.watch<SecurityService>();
 
-                if (sec.registeredUsers.isNotEmpty) {
-                  await FirebaseSyncService.instance.syncUserProfile(sec.registeredUsers.last);
-                  await SelfHostedSyncService.instance.bootstrapAdmin(
-                    name: nameCtrl.text.trim(),
-                    entity: entityCtrl.text.trim(),
-                    pin: pinCtrl.text.trim(),
-                    duressPin: duressCtrl.text.trim(),
-                  );
-                }
-
-                if (ctx.mounted) {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Admin "${nameCtrl.text.trim()}" provisioned. Enter PIN to unlock.',
-                      ),
-                      backgroundColor: AppTheme.primary,
+    return Scaffold(
+      backgroundColor: c.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top Security Status & First-Boot Provisioning
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: BallotSpace.pageMargin, vertical: BallotSpace.gutterSm),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterSm, vertical: BallotSpace.gutterXs),
+                    decoration: BoxDecoration(
+                      color: c.secondaryContainer,
+                      borderRadius: BorderRadius.circular(BallotRadius.sm),
                     ),
-                  );
-                }
-              },
-              child: const Text('CREATE ADMIN'),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(BallotIcon.shieldLock, size: 16, color: c.onSecondaryContainer),
+                        const SizedBox(width: BallotSpace.gutterXs),
+                        Text(
+                          'KEYSTORE LOCKED',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'Source Code Pro',
+                            fontWeight: FontWeight.w500,
+                            color: c.onSecondaryContainer,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  OutlinedButton(
+                    onPressed: () => _showProvisionDialog(context),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: c.primary,
+                      side: BorderSide(color: c.outlineVariant, width: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterSm, vertical: BallotSpace.gutterXs),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BallotRadius.sm)),
+                    ),
+                    child: const Text('First-Boot Provision', style: TextStyle(fontSize: 11)),
+                  ),
+                ],
+              ),
+            ),
+
+            // PIN Gate & Biometric Unlock
+            Expanded(
+              child: Column(
+                children: [
+                  const SizedBox(height: BallotSpace.gutterXl),
+                  Column(
+                    children: [
+                      Text(
+                        'BallotGuard',
+                        style: TextStyle(
+                          fontFamily: 'Archivo',
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                          color: c.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: BallotSpace.gutterXs),
+                      Text(
+                        'Enter Observer PIN or Duress PIN',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: c.onSurfaceVariant,
+                          fontFamily: 'Lato',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: BallotSpace.gutterXl),
+                  // 6-Digit PIN Indicator
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(6, (index) {
+                      final isFilled = index < _enteredPin.length;
+                      return Container(
+                        width: 20,
+                        height: 20,
+                        margin: const EdgeInsets.symmetric(horizontal: BallotSpace.gutterMd / 2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isFilled ? c.primary : Colors.transparent,
+                          border: Border.all(
+                            color: isFilled ? c.primary : c.outline,
+                            width: 1,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: BallotSpace.gutterXl),
+                  // Numeric Keypad
+                  Container(
+                    constraints: const BoxConstraints(maxWidth: 296),
+                    child: GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        childAspectRatio: 1,
+                        crossAxisSpacing: BallotSpace.gutterMd,
+                        mainAxisSpacing: BallotSpace.gutterMd,
+                      ),
+                      itemCount: 10,
+                      itemBuilder: (context, index) {
+                        final digit = index == 9 ? '0' : (index + 1).toString();
+                        return _KeypadButtonRedesign(
+                          label: digit,
+                          onTap: () => _onDigit(digit),
+                          color: c.surfaceContainerLow,
+                          borderColor: c.outlineVariant,
+                          textColor: c.onSurface,
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: BallotSpace.gutterMd),
+                  Row(
+                    children: [
+                      // Biometrics button
+                      Expanded(
+                        child: BallotIconButton(
+                          icon: BallotIcon.fingerprint,
+                          iconColor: c.secondary,
+                          backgroundColor: c.surfaceContainer,
+                          onPressed: () async {
+                            final ok = await sec.authenticateWithBiometrics();
+                            if (!ok && mounted) {
+                              setState(() {
+                                _errorMessage = sec.isProvisioned
+                                    ? 'Biometric authentication failed or unavailable.'
+                                    : 'Provision device PINs before using Biometric ID.';
+                              });
+                            }
+                          },
+                          size: 56,
+                          iconSize: 26,
+                        ),
+                      ),
+                      const SizedBox(width: BallotSpace.gutterMd),
+                      // Zero
+                      Expanded(
+                        child: _KeypadButtonRedesign(
+                          label: '0',
+                          onTap: () => _onDigit('0'),
+                          color: c.surfaceContainerLow,
+                          borderColor: c.outlineVariant,
+                          textColor: c.onSurface,
+                        ),
+                      ),
+                      const SizedBox(width: BallotSpace.gutterMd),
+                      // Backspace
+                      Expanded(
+                        child: BallotIconButton(
+                          icon: BallotIcon.backspace,
+                          iconColor: c.onSurfaceVariant,
+                          backgroundColor: c.surfaceContainer,
+                          onPressed: _onBackspace,
+                          size: 56,
+                          iconSize: 22,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: BallotSpace.gutterLg),
+                  if (_errorMessage != null)
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 100),
+                      transitionBuilder: (Widget child, Animation<double> animation) {
+                        return ScaleTransition(scale: animation, child: child);
+                      },
+                      child: Padding(
+                        key: ValueKey(_errorMessage),
+                        padding: const EdgeInsets.only(bottom: BallotSpace.gutterMd),
+                        child: Text(
+                          _errorMessage!,
+                          style: TextStyle(
+                            color: c.error,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Lato',
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Panic Wipe Trigger
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: BallotSpace.pageMargin, vertical: BallotSpace.gutterSm),
+              child: BallotDestructiveButton(
+                onPressed: () => _showPanicWipeConfirm(context),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisSize.center,
+                  children: [
+                    Icon(BallotIcon.deleteForever, size: 20),
+                    SizedBox(width: BallotSpace.gutterSm),
+                    Text('PANIC WIPE TRIGGER'),
+                  ],
+                ),
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable keypad button matching design: rounded-full circle, border,
+/// Archivo title-lg text.
+class _KeypadButtonRedesign extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final Color color;
+  final Color borderColor;
+  final Color textColor;
+
+  const _KeypadButtonRedesign({
+    required this.label,
+    required this.onTap,
+    required this.color,
+    required this.borderColor,
+    required this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: borderColor, width: 1),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Archivo',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+          ),
         ),
       ),
     );

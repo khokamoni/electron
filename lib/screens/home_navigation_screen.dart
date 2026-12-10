@@ -3,7 +3,8 @@ import 'package:provider/provider.dart';
 import '../models/call_session.dart';
 import '../services/communication_service.dart';
 import '../services/security_service.dart';
-import '../theme/app_theme.dart';
+import '../theme/ballot_theme.dart';
+import '../widgets/ballot_components.dart';
 import 'call_screen.dart';
 import 'chat_list_screen.dart';
 import 'calls_tab_screen.dart';
@@ -26,10 +27,12 @@ class _HomeNavigationScreenState extends State<HomeNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = context.watch<SecurityService>().isAdmin;
+    final comms = context.watch<CommunicationService>();
+    final incoming = comms.incomingCall;
+    final c = ballotColorsOf(context);
 
-    // Exit Node users only access Comms (chat, voice, calls), Calls (voice/video/group), and basic Vault.
-    // Camera, Radar/GPS monitoring, and Admin Portal are restricted to Admin users.
-    final screens = <Widget>[
+    // Bottom nav screens (the actual tab contents)
+    final tabScreens = <Widget>[
       const ChatListScreen(),
       const CallsTabScreen(),
       if (isAdmin) const SecureCameraScreen(),
@@ -38,130 +41,129 @@ class _HomeNavigationScreenState extends State<HomeNavigationScreen> {
       const SafetyVaultScreen(),
     ];
 
-    final navItems = <BottomNavigationBarItem>[
-      const BottomNavigationBarItem(
-        icon: Icon(Icons.chat_bubble_outline),
-        activeIcon: Icon(Icons.chat_bubble),
-        label: 'Comms',
-      ),
-      const BottomNavigationBarItem(
-        icon: Icon(Icons.call_outlined),
-        activeIcon: Icon(Icons.call),
-        label: 'Calls',
-      ),
-      if (isAdmin)
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.camera_alt_outlined),
-          activeIcon: Icon(Icons.camera_alt),
-          label: 'Camera',
-        ),
-      if (isAdmin)
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.radar_outlined),
-          activeIcon: Icon(Icons.radar),
-          label: 'Radar/GPS',
-        ),
-      if (isAdmin)
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.admin_panel_settings_outlined),
-          activeIcon: Icon(Icons.admin_panel_settings),
-          label: 'Admin',
-        ),
-      const BottomNavigationBarItem(
-        icon: Icon(Icons.shield_outlined),
-        activeIcon: Icon(Icons.shield),
-        label: 'Vault',
-      ),
-    ];
-
-    final safeIndex = _currentIndex.clamp(0, screens.length - 1);
-    final comms = context.watch<CommunicationService>();
-    final incoming = comms.incomingCall;
-
     return Scaffold(
-      body: Column(
-        children: [
-          if (incoming != null)
-            SafeArea(
-              bottom: false,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                color: AppTheme.primary.withValues(alpha: 0.95),
-                child: Row(
-                  children: [
-                    Icon(
-                      incoming.callType == CallType.video ? Icons.videocam : Icons.call,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            incoming.isGroup ? 'INCOMING GROUP CALL' : 'INCOMING ${incoming.callType == CallType.video ? "VIDEO" : "AUDIO"} CALL',
-                            style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            incoming.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => comms.declineIncomingCall(),
-                      child: const Text('Decline', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                    ),
-                    const SizedBox(width: 4),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        minimumSize: Size.zero,
-                      ),
-                      onPressed: () {
-                        final isGroup = incoming.isGroup;
-                        comms.acceptIncomingCall();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => isGroup ? const GroupCallScreen() : const CallScreen(),
-                          ),
-                        );
-                      },
-                      child: const Text('Accept', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                ),
-              ),
+      backgroundColor: c.background,
+      body: IndexedStack(
+        index: _currentIndex.clamp(0, tabScreens.length - 1),
+        children: tabScreens,
+      ),
+      bottomNavigationBar: isAdmin
+          ? BallotBottomNav6(
+              currentIndex: _currentIndex,
+              onTap: (index) => setState(() => _currentIndex = index),
+            )
+          : BallotBottomNav3(
+              currentIndex: _currentIndex.clamp(0, 2),
+              onTap: (index) => setState(() => _currentIndex = index),
             ),
-          Expanded(
-            child: IndexedStack(
-              index: safeIndex,
-              children: screens,
+      // Incoming call banner shown as an overlay when a call is active
+      // (handled by home_navigation_screen's parent gatekeeper in main.dart)
+    );
+  }
+
+  Widget _statusCard(String label, String value, String subtitle) {
+    final c = ballotColorsOf(context);
+    return Container(
+      padding: const EdgeInsets.all(BallotSpace.gutterMd),
+      decoration: BoxDecoration(
+        color: c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        border: Border.all(color: c.outlineVariant, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.25,
+              color: c.onSurfaceVariant,
+              fontFamily: 'Lato',
+            ),
+          ),
+          const SizedBox(height: BallotSpace.gutterXs),
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'Archivo',
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
+              color: c.onSurface,
+            ),
+          ),
+          const SizedBox(height: BallotSpace.gutterXs),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 11,
+              fontFamily: 'Source Code Pro',
+              color: c.onSecondaryContainer,
             ),
           ),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: safeIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: AppTheme.surface,
-        selectedItemColor: AppTheme.accentCyan,
-        unselectedItemColor: AppTheme.textMuted,
-        selectedFontSize: 11,
-        unselectedFontSize: 10,
-        items: navItems,
+    );
+  }
+
+  Widget _shellModule({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: BallotSpace.gutterSm),
+      child: Material(
+        color: ballotColorsOf(context).surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(BallotRadius.md),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(BallotRadius.md),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(BallotSpace.gutterLg),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(BallotSpace.gutterMd),
+                  decoration: BoxDecoration(
+                    color: ballotColorsOf(context).primary.withOpacity(0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: ballotColorsOf(context).primary, size: 22),
+                ),
+                const SizedBox(width: BallotSpace.gutterMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontFamily: 'Archivo',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: BallotSpace.gutterXs),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF43474E),
+                          fontFamily: 'Lato',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(BallotIcon.chevronRight, color: ballotColorsOf(context).onSurfaceVariant, size: 18),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
