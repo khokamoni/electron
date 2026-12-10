@@ -23,13 +23,13 @@ class _LockScreenState extends State<LockScreen> {
   bool _showErrorPulse = false;
 
   void _onDigit(String d) {
-    if (_enteredPin.length < 6) {
+    if (_enteredPin.length < 4) {
       setState(() {
         _enteredPin += d;
         _errorMessage = null;
         _showErrorPulse = false;
       });
-      if (_enteredPin.length == 6) {
+      if (_enteredPin.length == 4) {
         _verifyPin();
       }
     }
@@ -291,10 +291,10 @@ class _LockScreenState extends State<LockScreen> {
                     ],
                   ),
                   const SizedBox(height: BallotSpace.gutterXl),
-                  // 6-Digit PIN Indicator
+                  // 4-Digit PIN Indicator
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(6, (index) {
+                    children: List.generate(4, (index) {
                       final isFilled = index < _enteredPin.length;
                       return Container(
                         width: 20,
